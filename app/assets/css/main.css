@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --animate-bump: bump 300ms ease-out;
+
+  @keyframes bump {
+    from {
+      transform: scale(1.1);
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+.page-enter-active,
+.page-leave-active,
+.fade-enter-active,
+.fade-leave-active {
+  @apply transition-all duration-200 ease-out;
+}
+
+.page-enter-from,
+.fade-enter-from {
+  @apply opacity-0 translate-y-2;
+}
+
+.page-leave-to,
+.fade-leave-to {
+  @apply opacity-0;
+}
