@@ -29,8 +29,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/login': { prerender: true },
-    '/register': { prerender: true },
     '/run/**': { ssr: false }
   },
 
