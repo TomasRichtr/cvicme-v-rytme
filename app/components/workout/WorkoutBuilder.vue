@@ -8,6 +8,8 @@ import type { DraftPlan } from '~/utils/workout-builder'
 const props = defineProps<{ workout?: Workout }>()
 
 const errorToast = useErrorToast()
+const { t } = useI18n()
+const schema = translateSchema(draftPlanSchema, useTranslate())
 const isSaving = shallowRef(false)
 const form = reactive<DraftPlan>({
   name: props.workout?.name ?? '',
@@ -31,7 +33,7 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
     await $fetch(url, { method: props.workout ? 'PUT' : 'POST', body: toWorkoutPlan(data) })
     await navigateTo('/')
   } catch (error) {
-    errorToast('Could not save the workout', error, 'Please try again.')
+    errorToast(t('errors.saveWorkout'), error, t('errors.retry'))
   } finally {
     isSaving.value = false
   }
@@ -40,30 +42,32 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold text-highlighted sm:text-3xl">
-        {{ workout ? 'Edit workout' : 'New workout' }}
-      </h1>
-      <ULink
-        to="/"
-        class="text-sm text-muted hover:text-highlighted"
-      >Back to workouts</ULink>
-    </div>
+    <ULink
+      to="/"
+      class="inline-flex items-center gap-2 text-sm text-muted hover:text-highlighted"
+    >
+      <UIcon
+        name="i-lucide-arrow-left"
+        class="size-4"
+      />
+      {{ $t('common.back') }}
+    </ULink>
+
+    <AppPageHeader :title="workout ? $t('workouts.edit') : $t('workouts.new')" />
 
     <UForm
-      :schema="draftPlanSchema"
+      :schema="schema"
       :state="form"
       class="flex flex-col gap-6"
       @submit="onSubmit"
     >
       <UFormField
         name="name"
-        label="Name"
+        :label="$t('builder.nameLabel')"
       >
         <UInput
           v-model="form.name"
-          placeholder="Morning routine"
-          size="xl"
+          :placeholder="$t('builder.namePlaceholder')"
           class="w-full"
         />
       </UFormField>
@@ -71,7 +75,7 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
       <div class="grid grid-cols-2 gap-4 sm:max-w-md">
         <UFormField
           name="rounds"
-          label="Rounds"
+          :label="$t('builder.roundsLabel')"
         >
           <UInputNumber
             v-model="form.rounds"
@@ -82,7 +86,7 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
         </UFormField>
         <UFormField
           name="roundBreakSeconds"
-          label="Break between rounds (s)"
+          :label="$t('builder.roundBreakLabel')"
         >
           <UInputNumber
             v-model="form.roundBreakSeconds"
@@ -96,14 +100,14 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
       </div>
 
       <section class="flex flex-col gap-4">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
           <h2 class="text-lg font-semibold text-highlighted">
-            Exercises
+            {{ $t('builder.exercisesTitle') }}
           </h2>
           <UBadge
             color="neutral"
             variant="subtle"
-            :label="`Repeats × ${form.rounds}`"
+            :label="$t('builder.repeats', { count: form.rounds })"
           />
         </div>
 
@@ -114,15 +118,15 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
           <template #header>
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-semibold text-highlighted">
-                Exercise {{ index + 1 }}
+                {{ $t('builder.exerciseHeading', { index: index + 1 }) }}
               </h3>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-2">
                 <UButton
                   icon="i-lucide-arrow-up"
                   color="neutral"
                   variant="ghost"
-                  size="sm"
-                  aria-label="Move up"
+                  size="md"
+                  :aria-label="$t('builder.moveUp')"
                   :disabled="index === 0"
                   @click="swapItems(index, index - 1)"
                 />
@@ -130,8 +134,8 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
                   icon="i-lucide-arrow-down"
                   color="neutral"
                   variant="ghost"
-                  size="sm"
-                  aria-label="Move down"
+                  size="md"
+                  :aria-label="$t('builder.moveDown')"
                   :disabled="index === form.items.length - 1"
                   @click="swapItems(index, index + 1)"
                 />
@@ -139,8 +143,8 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
                   icon="i-lucide-trash"
                   color="neutral"
                   variant="ghost"
-                  size="sm"
-                  aria-label="Remove exercise"
+                  size="md"
+                  :aria-label="$t('builder.remove')"
                   :disabled="form.items.length === 1"
                   @click="form.items.splice(index, 1)"
                 />
@@ -156,27 +160,29 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
         </UCard>
 
         <UButton
+          color="neutral"
           variant="outline"
           icon="i-lucide-plus"
-          label="Add exercise"
+          :label="$t('builder.add')"
           block
           :disabled="form.items.length >= MAX_ITEMS"
           @click="form.items.push(createDraftItem())"
         />
       </section>
 
-      <div class="sticky bottom-0 flex items-center justify-between gap-3 border-t border-default bg-default py-4">
-        <div class="flex flex-col">
-          <span class="text-xs tracking-wide text-dimmed uppercase">Timed total</span>
-          <span class="text-lg font-semibold text-highlighted tabular-nums">{{ formatDuration(estimatedSeconds) }}</span>
+      <div class="sticky bottom-0 border-t border-default bg-default pb-safe">
+        <div class="flex items-center justify-between gap-4 py-4">
+          <div class="flex flex-col">
+            <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('builder.total') }}</span>
+            <span class="text-lg font-semibold text-highlighted tabular-nums">{{ formatDuration(estimatedSeconds, t) }}</span>
+          </div>
+          <UButton
+            type="submit"
+            icon="i-lucide-check"
+            :label="$t('builder.save')"
+            :loading="isSaving"
+          />
         </div>
-        <UButton
-          type="submit"
-          size="xl"
-          icon="i-lucide-check"
-          label="Save workout"
-          :loading="isSaving"
-        />
       </div>
     </UForm>
   </div>

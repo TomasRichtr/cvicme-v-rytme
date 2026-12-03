@@ -65,7 +65,7 @@ const isCountingDown = computed(() => props.totalSeconds !== null && props.remai
           key="reps"
           class="text-7xl font-bold tabular-nums text-highlighted sm:text-8xl"
         >
-          {{ repsTarget }}<span class="text-2xl text-muted"> reps</span>
+          {{ repsTarget }}<span class="text-2xl text-muted"> {{ $t('player.repsUnit', repsTarget) }}</span>
         </p>
         <p
           v-else
@@ -79,7 +79,7 @@ const isCountingDown = computed(() => props.totalSeconds !== null && props.remai
           >{{ formatClock(remainingSeconds) }}</span>
         </p>
       </Transition>
-      <p class="text-sm text-muted sm:text-base">
+      <p class="text-sm font-medium text-default sm:text-base">
         {{ subtitle }}
       </p>
     </div>

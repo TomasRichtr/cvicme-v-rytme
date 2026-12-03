@@ -1,5 +1,7 @@
 <script setup lang="ts">
-useHead({ title: 'Edit workout' })
+const { t } = useI18n()
+
+useHead({ title: () => t('workouts.edit') })
 
 const workout = await useWorkout()
 </script>

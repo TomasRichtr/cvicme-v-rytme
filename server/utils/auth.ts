@@ -17,7 +17,17 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   emailAndPassword,
   socialProviders,
-  trustedOrigins: ['https://*.vercel.app']
+  trustedOrigins: ['https://cvicme-v-rytme-*-tomasrichtrs-projects.vercel.app'],
+  session: { cookieCache: { enabled: true, maxAge: 300 } },
+  rateLimit: {
+    storage: 'database',
+    customRules: {
+      '/get-session': false,
+      '/sign-in/email': { window: 60, max: 5 },
+      '/sign-up/email': { window: 600, max: 5 }
+    }
+  },
+  advanced: { ipAddress: { ipAddressHeaders: ['x-vercel-forwarded-for', 'x-forwarded-for'] } }
 })
 
 export type AuthUser = typeof auth.$Infer.Session.user

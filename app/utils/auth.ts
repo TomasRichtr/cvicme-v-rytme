@@ -3,10 +3,14 @@ import { z } from 'zod'
 
 type Credentials = { email: string, password: string }
 
-export const emailFieldSchema = z.email('Enter a valid email address')
-export const passwordFieldSchema = z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
+export const emailFieldSchema = z.email('errors.emailInvalid')
+export const passwordFieldSchema = z.string().min(PASSWORD_MIN_LENGTH, 'errors.passwordTooShort')
 
-export const readRedirectTarget = (value: unknown): string => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/')
+// Backslashes and control characters are rejected: browsers normalize them away, so "/\evil.com" leaves the site.
+const SAFE_REDIRECT = /^\/[^/]/
+const isSafeRedirect = (value: string): boolean => SAFE_REDIRECT.test(value) && [...value].every(char => char > ' ' && char !== '\x7f' && char !== '\\')
+
+export const readRedirectTarget = (value: unknown): string => (typeof value === 'string' && isSafeRedirect(value) ? value : '/')
 
 export const signInWithEmail = (credentials: Credentials): Promise<unknown> => $fetch('/api/auth/sign-in/email', { method: 'POST', body: credentials })
 

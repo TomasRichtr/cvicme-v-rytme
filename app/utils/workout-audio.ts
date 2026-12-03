@@ -3,11 +3,11 @@ type Sound = Readonly<{ notes: readonly Note[], totalMs: number }>
 type SoundName = 'tick' | 'exerciseEnd' | 'workoutDone'
 type Player = Readonly<{ play: () => void, elements: HTMLAudioElement[] }>
 export type WorkoutAudio = Readonly<{
-  unlock: () => Promise<void>
+  unlock: (locale: string) => Promise<void>
   tick: () => void
   exerciseEnd: () => void
   workoutDone: () => void
-  speak: (text: string) => void
+  speak: (cue: VoiceCue, locale: string) => void
   dispose: () => void
 }>
 
@@ -15,7 +15,6 @@ const SAMPLE_RATE = 22050
 const ATTACK_SECONDS = 0.008
 const DECAY_RATE = 5
 const POOL_SIZE = 2
-const SILENCE: Sound = { notes: [], totalMs: 1000 }
 
 const note = (frequency: number, startMs: number, durationMs: number, gain = 1): Note => ({ frequency, startMs, durationMs, gain })
 
@@ -73,46 +72,54 @@ const createPlayer = (url: string): Player => {
   return { play, elements }
 }
 
-// Media elements bypass the iOS silent switch, unlike Web Audio.
+const VOICE_CUES = ['prepare', 'start', 'complete', 'stopped'] as const
+export type VoiceCue = typeof VOICE_CUES[number]
+
+const clips = new Map<string, HTMLAudioElement>()
+
+// public/audio/<locale>/<cue>.m4a is the i18n cue text spoken by `say` (Samantha, Zuzana); re-render it when the text changes.
+const loadClip = useMemoize((locale: string, cue: VoiceCue): HTMLAudioElement => {
+  const audio = new Audio(`/audio/${locale}/${cue}.m4a`)
+  audio.preload = 'auto'
+  audio.load()
+  return audio
+}, { cache: clips })
+
+// Unlocks an element for playing outside a gesture, as iOS requires; the muted cycle must run inside the tap.
+const prime = async (audio: HTMLAudioElement): Promise<void> => {
+  audio.muted = true
+  await audio.play().catch(() => undefined)
+  // speak() unmutes a priming clip to claim it; pausing now would cut the cue off.
+  if (!audio.muted) return
+  audio.pause()
+  audio.muted = false
+}
+
 export const createWorkoutAudio = (): WorkoutAudio => {
   const players: Record<SoundName, Player> = {
     tick: createPlayer(renderWavUrl(SOUNDS.tick)),
     exerciseEnd: createPlayer(renderWavUrl(SOUNDS.exerciseEnd)),
     workoutDone: createPlayer(renderWavUrl(SOUNDS.workoutDone))
   }
-  // A looping silent track raises the audio session so speech is audible on silent too.
-  const keepAlive = new Audio(renderWavUrl(SILENCE))
-  keepAlive.loop = true
-  // iOS drops utterances that are not referenced anywhere while speaking.
-  const spoken: SpeechSynthesisUtterance[] = []
 
-  const unlock = async (): Promise<void> => {
-    void keepAlive.play().catch(() => undefined)
-    const pool = Object.values(players).flatMap(player => player.elements)
-    await Promise.all(pool.map(async (audio) => {
-      audio.muted = true
-      await audio.play().catch(() => undefined)
-      audio.pause()
-      audio.muted = false
-    }))
+  const unlock = async (locale: string): Promise<void> => {
+    const audioSession = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    // Mixes with music apps; iOS then follows the silent switch.
+    if (audioSession) audioSession.type = 'ambient'
+    const pool = [...Object.values(players).flatMap(player => player.elements), ...VOICE_CUES.map(cue => loadClip(locale, cue))]
+    await Promise.all(pool.map(prime))
   }
 
   const dispose = (): void => {
-    keepAlive.pause()
+    clips.forEach(audio => audio.pause())
   }
 
-  const speak = (text: string): void => {
-    if (!('speechSynthesis' in window)) return
-    const voices = window.speechSynthesis.getVoices()
-    const voice = voices.find(({ lang, default: isDefault }) => isDefault && lang.startsWith('en')) ?? voices.find(({ lang }) => lang.startsWith('en'))
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.voice = voice ?? null
-    utterance.lang = 'en-US'
-    utterance.rate = 0.9
-    spoken.push(utterance)
-    if (spoken.length > 2) spoken.shift()
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(utterance)
+  const speak = (cue: VoiceCue, locale: string): void => {
+    const audio = loadClip(locale, cue)
+    audio.pause()
+    audio.muted = false
+    audio.currentTime = 0
+    void audio.play().catch(() => undefined)
   }
 
   return { unlock, tick: players.tick.play, exerciseEnd: players.exerciseEnd.play, workoutDone: players.workoutDone.play, speak, dispose }

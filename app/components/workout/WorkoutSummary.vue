@@ -14,36 +14,34 @@ const isComplete = computed(() => props.completedRounds >= props.totalRounds)
     </div>
     <div class="flex flex-col gap-1">
       <h1 class="text-3xl font-bold text-highlighted sm:text-4xl">
-        {{ isComplete ? 'Workout complete' : 'Workout stopped' }}
+        {{ isComplete ? $t('summary.complete') : $t('summary.stopped') }}
       </h1>
       <p class="text-muted">
         {{ workoutName }}
       </p>
     </div>
 
-    <div class="flex gap-10">
+    <div class="flex gap-8">
       <div class="flex flex-col">
         <span class="text-3xl font-bold text-highlighted tabular-nums">{{ completedRounds }} / {{ totalRounds }}</span>
-        <span class="text-xs tracking-wide text-dimmed uppercase">Rounds</span>
+        <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('summary.rounds') }}</span>
       </div>
       <div class="flex flex-col">
-        <span class="text-3xl font-bold text-highlighted tabular-nums">{{ formatDuration(durationSeconds) }}</span>
-        <span class="text-xs tracking-wide text-dimmed uppercase">Time</span>
+        <span class="text-3xl font-bold text-highlighted tabular-nums">{{ formatDuration(durationSeconds, $t) }}</span>
+        <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('summary.time') }}</span>
       </div>
     </div>
 
     <UButton
       to="/"
-      label="Back to workouts"
-      size="lg"
-      block
-      class="w-full sm:w-auto"
+      :label="$t('common.back')"
+      class="w-full sm:w-auto sm:min-w-64"
     />
     <p
       v-if="!isSaved"
       class="text-sm text-muted"
     >
-      This session could not be saved to your history.
+      {{ $t('summary.notSaved') }}
     </p>
   </div>
 </template>

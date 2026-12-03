@@ -1,5 +1,7 @@
 <script setup lang="ts">
-useHead({ title: 'Workouts' })
+const { t } = useI18n()
+
+useHead({ title: () => t('nav.workouts') })
 </script>
 
 <template>

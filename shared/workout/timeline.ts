@@ -13,10 +13,9 @@ export type TimelineStep = Readonly<{
   durationSeconds?: number
 }>
 
-export const exerciseName = (item: WorkoutItem): string => {
+export const exerciseName = (item: WorkoutItem, resolve: (key: string) => string = key => getExercise(key)?.name ?? key): string => {
   const { exercise } = item
-  if (exercise.type === 'custom') return exercise.name
-  return getExercise(exercise.key)?.name ?? exercise.key
+  return exercise.type === 'custom' ? exercise.name : resolve(exercise.key)
 }
 
 export const buildTimeline = (plan: WorkoutPlan): TimelineStep[] => {

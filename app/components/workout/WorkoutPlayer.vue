@@ -2,19 +2,24 @@
 import { DEFAULT_EXERCISES } from '#shared/exercises'
 import { buildTimeline, COUNTDOWN_SECONDS, exerciseName } from '#shared/workout/timeline'
 import type { TimelineStep } from '#shared/workout/timeline'
-import type { Workout } from '#shared/workout/types'
+import type { Workout, WorkoutItem } from '#shared/workout/types'
+import type { VoiceCue } from '~/utils/workout-audio'
 
 type Phase = 'ready' | 'running' | 'paused' | 'finished'
 type Tone = 'exercise' | 'rest' | 'prepare'
 type RunSummary = Readonly<{ durationSeconds: number, completedRounds: number, isSaved: boolean }>
+type StepControl = Readonly<{ icon: string, label: string, run: () => void, disabled?: boolean }>
 
 const TICK_INTERVAL_MS = 100
 const ADVANCE_DEBOUNCE_MS = 300
-const ANNOUNCEMENTS: Partial<Record<TimelineStep['kind'], string>> = { prepare: 'Get ready', exercise: 'Start' }
 const TONE_CLASSES: Record<Tone, string> = { exercise: 'bg-primary/20', rest: 'bg-secondary/20', prepare: 'bg-elevated' }
+const ANNOUNCEMENTS: Partial<Record<TimelineStep['kind'], VoiceCue>> = { prepare: 'prepare', exercise: 'start' }
+// Tighter than default so three Czech labels fit one phone row.
+const STEP_CONTROL_UI = { base: 'gap-1.5 px-2', leadingIcon: 'size-4' }
 
 const props = defineProps<{ workout: Workout }>()
 
+const { t, locale } = useI18n()
 const steps = buildTimeline(props.workout)
 const stored = readSavedRun()
 const resumeFrom = stored?.workoutId === props.workout.id && stored.stepIndex < steps.length ? stored : null
@@ -31,6 +36,7 @@ const isStopConfirmOpen = shallowRef(false)
 const summary = shallowRef<RunSummary | null>(null)
 let timers: ReturnType<typeof setTimeout>[] = []
 let lastAdvanceAt = 0
+let lastJumpAt = 0
 
 const step = computed(() => steps[stepIndex.value])
 const stepSeconds = computed(() => step.value?.durationSeconds ?? 0)
@@ -51,32 +57,30 @@ const tone = computed<Tone>(() => {
   return 'rest'
 })
 
-const titleOf = (candidate?: TimelineStep): string => (candidate?.item ? exerciseName(candidate.item) : '')
+const exerciseLabel = (item: WorkoutItem): string => exerciseName(item, key => t(`exercises.${key}.name`))
+const titleOf = (candidate?: TimelineStep): string => (candidate?.item ? exerciseLabel(candidate.item) : '')
 
 const title = computed(() => {
   const kind = step.value?.kind
-  if (kind === 'prepare') return 'Get ready'
-  if (kind === 'roundBreak') return 'Round break'
-  if (kind === 'rest') return 'Rest'
+  if (kind === 'prepare') return t('player.cues.prepare')
+  if (kind === 'roundBreak') return t('player.roundBreak')
+  if (kind === 'rest') return t('player.rest')
   return titleOf(step.value)
 })
 
 const subtitle = computed(() => {
   const kind = step.value?.kind
   const next = steps[stepIndex.value + 1]
-  if (kind === 'prepare') return `First up: ${titleOf(steps[1])}`
-  if (kind === 'rest' || kind === 'roundBreak') return `Up next: ${titleOf(next)}`
-  if (!next) return 'Last exercise'
-  const breakLabel = next.kind === 'roundBreak' ? 'round break' : 'rest'
-  return `Then ${formatDuration(next.durationSeconds ?? 0)} ${breakLabel}`
+  if (kind === 'prepare') return t('player.firstUp', { name: titleOf(steps[1]) })
+  if (kind === 'rest' || kind === 'roundBreak') return t('player.upNext', { name: titleOf(next) })
+  if (!next) return t('player.lastExercise')
+  const duration = formatDuration(next.durationSeconds ?? 0, t)
+  return next.kind === 'roundBreak' ? t('player.thenRoundBreak', { duration }) : t('player.thenRest', { duration })
 })
 
 const repsTarget = computed(() => step.value?.item?.targetReps ?? DEFAULT_EXERCISES.reps)
 
-const roundLabel = computed(() => {
-  if (phase.value === 'finished') return 'Finished'
-  return `Round ${Math.max(1, step.value?.round ?? 0)} of ${props.workout.rounds}`
-})
+const roundLabel = computed(() => (phase.value === 'finished' ? t('player.finished') : t('player.round', { current: Math.max(1, step.value?.round ?? 0), total: props.workout.rounds })))
 
 const clearTimers = (): void => {
   timers.forEach(timer => clearTimeout(timer))
@@ -105,7 +109,7 @@ const finish = async (isComplete: boolean): Promise<void> => {
   clearTimers()
   clearSavedRun()
   audio.workoutDone()
-  audio.speak(isComplete ? 'Workout complete' : 'Workout stopped')
+  audio.speak(isComplete ? 'complete' : 'stopped', locale.value)
   void releaseWakeLock()
   const durationSeconds = Math.max(0, Math.round((finishedAt.getTime() - startedAt.value) / 1000))
   summary.value = { durationSeconds, completedRounds, isSaved: await saveSession({ completedRounds, finishedAt }) }
@@ -133,7 +137,7 @@ const beginStep = (): void => {
   endsAt.value = isTimed.value ? started + stepSeconds.value * 1000 : null
   phase.value = 'running'
   const announcement = step.value ? ANNOUNCEMENTS[step.value.kind] : undefined
-  if (announcement) audio.speak(announcement)
+  if (announcement) audio.speak(announcement, locale.value)
   scheduleStep()
   writeSavedRun({ workoutId: props.workout.id, stepIndex: stepIndex.value, startedAt: startedAt.value })
 }
@@ -152,18 +156,37 @@ const advance = (): void => {
   beginStep()
 }
 
+const pause = (): void => {
+  if (phase.value !== 'running' || endsAt.value === null) return
+  pausedRemainingMs.value = Math.max(0, endsAt.value - Date.now())
+  clearTimers()
+  phase.value = 'paused'
+}
+
 const togglePause = (): void => {
-  if (phase.value === 'running' && endsAt.value !== null) {
-    pausedRemainingMs.value = Math.max(0, endsAt.value - Date.now())
-    clearTimers()
-    phase.value = 'paused'
-    return
-  }
+  if (phase.value === 'running') return pause()
   if (phase.value !== 'paused' || !isTimed.value) return
   endsAt.value = Date.now() + pausedRemainingMs.value
   phase.value = 'running'
   scheduleStep()
 }
+
+// Separate guard from advance(): a jump right after an automatic step change must not be swallowed.
+const jumpTo = (index: number): void => {
+  const at = Date.now()
+  if (!isActive.value || at - lastJumpAt < ADVANCE_DEBOUNCE_MS) return
+  lastJumpAt = at
+  const wasPaused = phase.value === 'paused'
+  stepIndex.value = index
+  beginStep()
+  if (wasPaused) pause()
+}
+
+const stepControls = computed<StepControl[]>(() => [
+  { icon: 'i-lucide-skip-back', label: t('player.previous'), run: () => jumpTo(Math.max(0, stepIndex.value - 1)), disabled: stepIndex.value === 0 },
+  { icon: 'i-lucide-rotate-ccw', label: t('player.restartStep'), run: () => jumpTo(stepIndex.value) },
+  { icon: 'i-lucide-skip-forward', label: t('player.skip'), run: advance }
+])
 
 const requestScreenLock = (): void => {
   if (!isWakeLockSupported.value) return
@@ -171,7 +194,7 @@ const requestScreenLock = (): void => {
 }
 
 const startFrom = (resumedAt: number | null): void => {
-  void audio.unlock()
+  void audio.unlock(locale.value)
   requestScreenLock()
   startedAt.value = resumedAt ?? Date.now()
   beginStep()
@@ -205,13 +228,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative isolate flex min-h-svh flex-col bg-default">
+  <div class="relative isolate flex min-h-svh flex-col bg-default pt-safe px-safe pb-safe">
     <div
       class="absolute inset-x-0 top-0 -z-10 h-80 blur-3xl transition-colors duration-500"
       :class="TONE_CLASSES[tone]"
     />
 
-    <header class="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
       <div class="min-w-0">
         <p class="truncate text-sm text-muted">
           {{ workout.name }}
@@ -225,7 +248,7 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         icon="i-lucide-x"
-        label="Stop"
+        :label="$t('player.stop')"
         :disabled="!isActive"
         @click="isStopConfirmOpen = true"
       />
@@ -253,76 +276,86 @@ onBeforeUnmount(() => {
 
         <div
           v-if="phase === 'ready'"
-          class="flex flex-col items-center gap-2"
+          class="flex w-full flex-col items-center gap-2 sm:w-auto"
         >
           <UButton
             size="xl"
             icon="i-lucide-play"
-            :label="isResuming ? 'Resume' : 'Start'"
+            :label="isResuming ? $t('player.resume') : $t('player.start')"
+            class="w-full sm:w-auto sm:min-w-64"
             @click="start"
           />
           <UButton
             v-if="isResuming"
+            color="neutral"
             variant="link"
-            label="Start from the beginning"
+            :label="$t('player.startOver')"
             @click="restart"
           />
         </div>
 
         <div
-          v-else-if="isActive && isTimed"
-          class="flex w-full items-center gap-3 sm:w-auto"
+          v-else-if="isActive"
+          class="flex w-full flex-col gap-2 sm:w-auto"
         >
           <UButton
+            v-if="isTimed"
             size="xl"
             color="neutral"
             variant="outline"
-            class="flex-1 sm:min-w-64"
+            class="w-full sm:w-auto sm:min-w-64"
             :icon="phase === 'paused' ? 'i-lucide-play' : 'i-lucide-pause'"
-            :label="phase === 'paused' ? 'Resume' : 'Pause'"
+            :label="phase === 'paused' ? $t('player.resume') : $t('player.pause')"
             @click="togglePause"
           />
           <UButton
+            v-else
             size="xl"
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-skip-forward"
-            label="Skip"
+            icon="i-lucide-check"
+            :label="$t('player.done')"
+            class="w-full sm:w-auto sm:min-w-64"
             @click="advance"
           />
-        </div>
 
-        <UButton
-          v-else-if="isActive"
-          size="xl"
-          icon="i-lucide-check"
-          label="Done"
-          class="w-full sm:w-auto sm:min-w-64"
-          @click="advance"
-        />
+          <div class="flex w-full gap-2">
+            <UButton
+              v-for="{ icon, label, run, disabled } in stepControls"
+              :key="icon"
+              block
+              color="neutral"
+              variant="ghost"
+              :icon="icon"
+              :label="label"
+              :disabled="disabled"
+              :ui="STEP_CONTROL_UI"
+              class="min-w-0 flex-1 sm:min-w-28"
+              @click="run"
+            />
+          </div>
+        </div>
       </template>
     </main>
 
     <UModal
       v-model:open="isStopConfirmOpen"
-      title="Stop this workout?"
+      :title="$t('player.stopTitle')"
     >
       <template #body>
         <p class="text-muted">
-          Your progress so far will be saved to history.
+          {{ $t('player.stopBody') }}
         </p>
       </template>
       <template #footer>
-        <div class="flex w-full justify-end gap-3">
+        <div class="flex w-full justify-end gap-2">
           <UButton
             color="neutral"
             variant="ghost"
-            label="Keep going"
+            :label="$t('player.keepGoing')"
             @click="isStopConfirmOpen = false"
           />
           <UButton
             color="error"
-            label="Stop workout"
+            :label="$t('player.stopConfirm')"
             @click="stop"
           />
         </div>

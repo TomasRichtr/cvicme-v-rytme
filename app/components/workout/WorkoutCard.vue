@@ -6,16 +6,19 @@ import type { Workout, WorkoutItem } from '#shared/workout/types'
 const props = defineProps<{ workout: Workout }>()
 defineEmits<{ delete: [workout: Workout] }>()
 
+const { t } = useI18n()
+const exerciseLabel = (item: WorkoutItem): string => exerciseName(item, key => t(`exercises.${key}.name`))
+
 const meta = computed(() => {
   const { rounds, roundBreakSeconds, items } = props.workout
-  const parts = [pluralize(rounds, 'round'), pluralize(items.length, 'exercise')]
-  if (roundBreakSeconds > 0) parts.push(`${formatDuration(roundBreakSeconds)} round break`)
+  const parts = [t('workouts.rounds', rounds), t('workouts.exercises', items.length)]
+  if (roundBreakSeconds > 0) parts.push(t('workouts.roundBreak', { duration: formatDuration(roundBreakSeconds, t) }))
   return parts.join(' · ')
 })
 
 const itemDetail = (item: WorkoutItem): string => {
-  const effort = item.mode === 'time' ? `${item.durationSeconds ?? DEFAULT_EXERCISES.timeSeconds} s` : `× ${item.targetReps ?? DEFAULT_EXERCISES.reps}`
-  return item.restSeconds > 0 ? `${effort} · rest ${item.restSeconds} s` : effort
+  const effort = item.mode === 'time' ? formatDuration(item.durationSeconds ?? DEFAULT_EXERCISES.timeSeconds, t) : `× ${item.targetReps ?? DEFAULT_EXERCISES.reps}`
+  return item.restSeconds > 0 ? `${effort} · ${t('workouts.rest', { duration: formatDuration(item.restSeconds, t) })}` : effort
 }
 </script>
 
@@ -33,7 +36,7 @@ const itemDetail = (item: WorkoutItem): string => {
           color="neutral"
           variant="subtle"
           icon="i-lucide-clock"
-          :label="formatDuration(estimateDurationSeconds(workout))"
+          :label="formatDuration(estimateDurationSeconds(workout), t)"
         />
       </div>
       <p class="text-sm text-muted">
@@ -41,13 +44,13 @@ const itemDetail = (item: WorkoutItem): string => {
       </p>
     </div>
 
-    <ol class="flex flex-col gap-1.5 text-sm">
+    <ol class="flex flex-col gap-2 text-sm">
       <li
         v-for="(item, index) in workout.items"
         :key="index"
-        class="flex items-baseline justify-between gap-3"
+        class="flex items-baseline justify-between gap-4"
       >
-        <span class="truncate text-default">{{ index + 1 }}. {{ exerciseName(item) }}</span>
+        <span class="truncate text-default">{{ index + 1 }}. {{ exerciseLabel(item) }}</span>
         <span class="shrink-0 text-muted tabular-nums">{{ itemDetail(item) }}</span>
       </li>
     </ol>
@@ -56,27 +59,24 @@ const itemDetail = (item: WorkoutItem): string => {
       <UButton
         :to="`/run/${workout.id}`"
         icon="i-lucide-play"
-        label="Start"
-        size="lg"
+        :label="$t('workouts.start')"
         class="flex-1"
       />
-      <UTooltip text="Edit">
+      <UTooltip :text="$t('workouts.edit')">
         <UButton
           :to="`/workouts/${workout.id}/edit`"
           icon="i-lucide-pencil"
           color="neutral"
           variant="outline"
-          size="lg"
-          aria-label="Edit workout"
+          :aria-label="$t('workouts.edit')"
         />
       </UTooltip>
-      <UTooltip text="Delete">
+      <UTooltip :text="$t('workouts.deleteConfirm')">
         <UButton
           icon="i-lucide-trash"
           color="neutral"
           variant="outline"
-          size="lg"
-          aria-label="Delete workout"
+          :aria-label="$t('workouts.deleteConfirm')"
           @click="$emit('delete', workout)"
         />
       </UTooltip>

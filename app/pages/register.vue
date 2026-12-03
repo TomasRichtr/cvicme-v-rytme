@@ -1,7 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth' })
 
-useHead({ title: 'Create account' })
+const { t } = useI18n()
+
+useHead({ title: () => t('auth.register.submit') })
 </script>
 
 <template>

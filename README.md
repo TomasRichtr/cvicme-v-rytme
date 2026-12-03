@@ -34,11 +34,17 @@ and keep every session in your history.
 | `typecheck` | `nuxt typecheck` |
 | `test` | Vitest |
 
+## Development
+
+### Locales
+
+The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English; the `EN` / `CS` switcher in the header calls `setLocale`, which stores the choice in that cookie. URLs never change (`strategy: 'no_prefix'`). All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
+
 ## Environment variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Postgres connection string. Local default points at the Docker Compose service; hosted databases (Neon, Supabase, Vercel Postgres) are connected over SSL automatically. |
+| `DATABASE_URL` | yes | Postgres connection string. Local default points at the Docker Compose service. Hosted databases (Neon, Supabase, Vercel Postgres) are connected over SSL with certificate verification — keep `?sslmode=verify-full` in the URL (newer `pg` releases treat `sslmode=require` as unverified). |
 | `BETTER_AUTH_SECRET` | yes | Random secret, e.g. `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | yes | Public URL of the app (`http://localhost:3000` locally). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | When both are set, "Continue with Google" shows on the sign-in page. |
@@ -57,6 +63,16 @@ The app is a standard Nuxt project, so any Node host or Vercel works.
 
 Create OAuth credentials in Google Cloud Console and set the authorized redirect URI to
 `<BETTER_AUTH_URL>/api/auth/callback/google` (for localhost use `http://localhost:3000/api/auth/callback/google`).
+
+## Security
+
+- **Brute-force protection** — sign-in limits live in Postgres (`rateLimit` table), so they hold across serverless instances: 5 password sign-ins per minute and 5 sign-ups per 10 minutes per IP (HTTP 429 with `X-Retry-After`).
+- **Browser hardening (production build only)** — a strict Content-Security-Policy with a per-request nonce (`server/plugins/security-headers.ts`) plus `nosniff`, no framing, `no-referrer`, Permissions-Policy and COOP/CORP headers (`routeRules` in `nuxt.config.ts`). Dev mode is exempt because Vite and DevTools inject inline scripts.
+  Browsers report exactly one blocked `eval` per page: valibot (bundled in Nuxt UI) probes for JIT support and falls back to its interpreter. That one is harmless; anything else in the console deserves a look.
+- **API** — responses are `no-store`; request bodies above 64 KiB are rejected with 413.
+- **Sessions** — the session is cached in a signed cookie for 5 minutes, so page loads do not query the database for the session (sign-out clears it; a revoked session can stay valid for at most 5 minutes).
+- **Secrets** — rotate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` (everyone signs in again, data stays). Turn on 2FA for GitHub, Vercel and Neon — those accounts can deploy code or read the database.
+- **Known limits** — e-mail addresses are never verified (no transactional e-mail yet), so sign-up reveals whether an address is registered, and an address registered with a password cannot later be used with Google sign-in. There is no password reset. `npm audit` shows one high advisory in `tar`, pulled in by Nuxt's build tooling: it only runs at build time and has no compatible fix yet.
 
 ## Using it on a phone
 

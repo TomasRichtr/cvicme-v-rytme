@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Workout } from '#shared/workout/types'
 
+const { t } = useI18n()
 const errorToast = useErrorToast()
 const { data: workouts, refresh } = await useFetch('/api/workouts')
 
@@ -33,41 +34,39 @@ const removeWorkout = async (): Promise<void> => {
     await $fetch(`/api/workouts/${workout.id}`, { method: 'DELETE' })
     await refresh()
   } catch (error) {
-    errorToast('Could not delete the workout', error, 'Please try again.')
+    errorToast(t('errors.deleteWorkout'), error, t('errors.retry'))
   }
 }
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold text-highlighted sm:text-3xl">
-        Your workouts
-      </h1>
-      <UButton
-        to="/workouts/new"
-        icon="i-lucide-plus"
-        label="New workout"
-        size="lg"
-      />
-    </div>
+    <AppPageHeader :title="$t('workouts.title')">
+      <template #actions>
+        <UButton
+          to="/workouts/new"
+          icon="i-lucide-plus"
+          :label="$t('workouts.new')"
+        />
+      </template>
+    </AppPageHeader>
 
     <UAlert
       v-if="workoutInProgress"
       icon="i-lucide-play"
       color="primary"
       variant="subtle"
-      title="Workout in progress"
-      :description="`${workoutInProgress.name} is paused where you left it.`"
-      :actions="[{ label: 'Continue', icon: 'i-lucide-play', to: `/run/${workoutInProgress.id}` }, { label: 'Discard', color: 'neutral', variant: 'ghost', onClick: discardRun }]"
+      :title="$t('workouts.inProgressTitle')"
+      :description="$t('workouts.inProgressDescription', { name: workoutInProgress.name })"
+      :actions="[{ label: $t('workouts.continue'), icon: 'i-lucide-play', size: 'md', to: `/run/${workoutInProgress.id}` }, { label: $t('workouts.discard'), size: 'md', color: 'neutral', variant: 'ghost', onClick: discardRun }]"
     />
 
     <UEmpty
-      v-else-if="list.length === 0"
+      v-if="list.length === 0"
       icon="i-lucide-dumbbell"
-      title="No workouts yet"
-      description="Build your first exercise and rest routine."
-      :actions="[{ label: 'Create a workout', icon: 'i-lucide-plus', to: '/workouts/new' }]"
+      :title="$t('workouts.emptyTitle')"
+      :description="$t('workouts.emptyDescription')"
+      :actions="[{ label: $t('workouts.create'), icon: 'i-lucide-plus', to: '/workouts/new' }]"
     />
 
     <div
@@ -84,25 +83,25 @@ const removeWorkout = async (): Promise<void> => {
 
     <UModal
       v-model:open="isDeleteConfirmOpen"
-      title="Delete this workout?"
+      :title="$t('workouts.deleteTitle')"
     >
       <template #body>
         <p class="text-muted">
-          “{{ workoutToDelete?.name }}” will be removed permanently.
+          {{ $t('workouts.deleteBody', { name: workoutToDelete?.name }) }}
         </p>
       </template>
       <template #footer>
-        <div class="flex w-full justify-end gap-3">
+        <div class="flex w-full justify-end gap-2">
           <UButton
             color="neutral"
             variant="ghost"
-            label="Cancel"
+            :label="$t('common.cancel')"
             @click="workoutToDelete = null"
           />
           <UButton
             color="error"
             icon="i-lucide-trash"
-            label="Delete workout"
+            :label="$t('workouts.deleteConfirm')"
             @click="removeWorkout"
           />
         </div>
