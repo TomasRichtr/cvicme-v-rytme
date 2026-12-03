@@ -16,7 +16,8 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   emailAndPassword,
-  socialProviders
+  socialProviders,
+  trustedOrigins: ['https://*.vercel.app']
 })
 
 export type AuthUser = typeof auth.$Infer.Session.user
