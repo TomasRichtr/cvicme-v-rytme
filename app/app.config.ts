@@ -6,6 +6,8 @@ export default defineAppConfig({
       neutral: 'zinc'
     },
     button: {
+      // Nuxt UI centres only `block` buttons, so a square (`min-w-11`) or stretched (`flex-1`) one would hug its start.
+      slots: { base: 'justify-center min-h-11' },
       defaultVariants: {
         size: 'lg'
       },
@@ -15,19 +17,43 @@ export default defineAppConfig({
       ]
     },
     input: {
+      slots: { base: 'min-h-11' },
       defaultVariants: {
         size: 'lg'
       }
     },
     inputNumber: {
+      slots: { base: 'min-h-11' },
       defaultVariants: {
         size: 'lg'
       }
     },
     selectMenu: {
+      slots: { base: 'min-h-11', content: 'shadow-none' },
       defaultVariants: {
         size: 'lg'
       }
+    },
+    // Overlays are separated by their 1 px ring, never by a shadow.
+    dropdownMenu: {
+      slots: { content: 'shadow-none', item: 'min-h-11' },
+      defaultVariants: {
+        size: 'lg'
+      }
+    },
+    modal: {
+      variants: {
+        fullscreen: { false: { content: 'shadow-none' } }
+      }
+    },
+    slideover: {
+      slots: { content: 'sm:shadow-none' }
+    },
+    toast: {
+      slots: { root: 'shadow-none' }
+    },
+    tooltip: {
+      slots: { content: 'shadow-none' }
     }
   }
 })

@@ -27,12 +27,13 @@ const itemDetail = (item: WorkoutItem): string => {
     :ui="{ body: 'flex flex-1 flex-col gap-4' }"
     class="flex flex-col"
   >
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-col gap-3">
       <div class="flex items-start justify-between gap-2">
         <h2 class="truncate text-lg font-semibold text-highlighted">
           {{ workout.name }}
         </h2>
         <UBadge
+          v-if="hasTimedSteps(workout)"
           color="neutral"
           variant="subtle"
           icon="i-lucide-clock"
@@ -42,6 +43,7 @@ const itemDetail = (item: WorkoutItem): string => {
       <p class="text-sm text-muted">
         {{ meta }}
       </p>
+      <WorkoutMiniStrip :items="workout.items" />
     </div>
 
     <ol class="flex flex-col gap-2 text-sm">
@@ -55,10 +57,13 @@ const itemDetail = (item: WorkoutItem): string => {
       </li>
     </ol>
 
+    <!-- "New workout" is the one solid action of this screen, so starting stays an outline. -->
     <div class="mt-auto flex items-center gap-2">
       <UButton
         :to="`/run/${workout.id}`"
         icon="i-lucide-play"
+        color="primary"
+        variant="outline"
         :label="$t('workouts.start')"
         class="flex-1"
       />

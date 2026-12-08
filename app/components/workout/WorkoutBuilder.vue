@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
+import type { FormErrorEvent, FormSubmitEvent } from '@nuxt/ui'
 import type { ShallowRef } from 'vue'
 import { getPlanLimits, MAX_SECONDS } from '#shared/workout/schema'
 import { estimateDurationSeconds } from '#shared/workout/timeline'
@@ -27,7 +27,10 @@ const form = reactive<DraftPlan>({
   items: props.workout?.items.map(createDraftItem) ?? [createDraftItem()]
 })
 
-const estimatedSeconds = computed(() => estimateDurationSeconds(toWorkoutPlan(form)))
+const plan = computed(() => toWorkoutPlan(form))
+const estimatedSeconds = computed(() => estimateDurationSeconds(plan.value))
+const totalLabel = computed(() => (hasTimedSteps(plan.value) ? formatDuration(estimatedSeconds.value, t) : t('builder.untimed')))
+const saveLabel = computed(() => (isSaving.value ? t('builder.saving') : t('builder.save')))
 const isRoundsLocked = computed(() => !isPro.value && (form.rounds ?? 0) >= limits.value.maxRounds)
 const isItemsLocked = computed(() => !isPro.value && form.items.length >= limits.value.maxItems)
 
@@ -37,17 +40,59 @@ const swapItems = (from: number, to: number): void => {
   if (item) form.items.splice(to, 0, item)
 }
 
+// Everything the routine is compared with what was last saved or loaded.
+let savedPlan = JSON.stringify(plan.value)
+const isDirty = computed(() => JSON.stringify(plan.value) !== savedPlan)
+
+const isLeaveConfirmOpen = shallowRef(false)
+let settleLeave: ((leave: boolean) => void) | null = null
+
+const confirmLeave = async (): Promise<boolean> => {
+  if (!isDirty.value) return true
+  isLeaveConfirmOpen.value = true
+  return new Promise((resolve) => {
+    settleLeave = resolve
+  })
+}
+
+const closeLeaveConfirm = (leave: boolean): void => {
+  isLeaveConfirmOpen.value = false
+  settleLeave?.(leave)
+  settleLeave = null
+}
+
+onBeforeRouteLeave(confirmLeave)
+
+const warnBeforeUnload = (event: BeforeUnloadEvent): void => {
+  if (!isDirty.value) return
+  event.preventDefault()
+  // Chrome's legacy switch: any value, as long as it is assigned.
+  event.returnValue = ''
+}
+onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload))
+
 const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => {
   isSaving.value = true
   try {
     const url = props.workout ? `/api/workouts/${props.workout.id}` : '/api/workouts'
     await $fetch(url, { method: props.workout ? 'PUT' : 'POST', body: toWorkoutPlan(data) })
+    savedPlan = JSON.stringify(plan.value)
     await navigateTo('/')
   } catch (error) {
     errorToast(t('errors.saveWorkout'), error, t('errors.retry'))
   } finally {
     isSaving.value = false
   }
+}
+
+// The form only reports its failed fields; the first one on screen gets the focus.
+const onError = ({ errors }: FormErrorEvent): void => {
+  const target = errors.flatMap(({ id }) => {
+    const element = id ? document.getElementById(id) : null
+    return element ? [element] : []
+  })[0]
+  target?.focus()
 }
 
 const updateSaved = async (pending: ShallowRef<string | null>, id: string, failTitle: string, request: () => Promise<unknown>): Promise<void> => {
@@ -75,10 +120,10 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:max-w-6xl">
     <ULink
       to="/"
-      class="inline-flex items-center gap-2 text-sm text-muted hover:text-highlighted"
+      class="inline-flex items-center gap-2 self-start text-sm text-muted hover:text-highlighted"
     >
       <UIcon
         name="i-lucide-arrow-left"
@@ -92,86 +137,89 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
     <UForm
       :schema="schema"
       :state="form"
-      class="flex flex-col gap-6"
+      class="grid gap-6 lg:grid-cols-3"
       @submit="onSubmit"
+      @error="onError"
     >
-      <UFormField
-        name="name"
-        :label="$t('builder.nameLabel')"
-      >
-        <UInput
-          v-model="form.name"
-          :placeholder="$t('builder.namePlaceholder')"
-          class="w-full"
-        />
-      </UFormField>
-
-      <div class="grid grid-cols-2 gap-4 sm:max-w-md">
+      <div class="flex flex-col gap-6 lg:col-span-2">
         <UFormField
-          name="rounds"
-          :label="$t('builder.roundsLabel')"
+          name="name"
+          :label="$t('builder.nameLabel')"
         >
-          <UInputNumber
-            v-model="form.rounds"
-            :min="1"
-            :max="limits.maxRounds"
+          <UInput
+            v-model="form.name"
+            :placeholder="$t('builder.namePlaceholder')"
             class="w-full"
           />
         </UFormField>
-        <UFormField
-          name="roundBreakSeconds"
-          :label="$t('builder.roundBreakLabel')"
-        >
-          <UInputNumber
-            v-model="form.roundBreakSeconds"
-            :min="0"
-            :max="MAX_SECONDS"
-            :step="5"
-            :step-snapping="false"
-            class="w-full"
-          />
-        </UFormField>
-      </div>
 
-      <AppUpgradeNote
-        v-if="isRoundsLocked"
-        :note="$t('limits.rounds', { count: limits.maxRounds })"
-      />
-
-      <section class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-lg font-semibold text-highlighted">
-            {{ $t('builder.exercisesTitle') }}
-          </h2>
-          <UBadge
-            color="neutral"
-            variant="subtle"
-            :label="$t('builder.repeats', { count: form.rounds })"
-          />
-          <UButton
-            class="ml-auto"
-            color="neutral"
-            variant="ghost"
-            size="md"
-            :icon="isSavedOpen ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-            :label="$t('builder.myExercises')"
-            :aria-expanded="isSavedOpen"
-            @click="isSavedOpen = !isSavedOpen"
-          />
+        <div class="grid grid-cols-2 gap-4 sm:max-w-md">
+          <UFormField
+            name="rounds"
+            :label="$t('builder.roundsLabel')"
+          >
+            <UInputNumber
+              v-model="form.rounds"
+              :min="1"
+              :max="limits.maxRounds"
+              class="w-full"
+            />
+          </UFormField>
+          <UFormField
+            name="roundBreakSeconds"
+            :label="$t('builder.roundBreakLabel')"
+          >
+            <UInputNumber
+              v-model="form.roundBreakSeconds"
+              :min="0"
+              :max="MAX_SECONDS"
+              :step="5"
+              :step-snapping="false"
+              class="w-full"
+            />
+          </UFormField>
         </div>
 
-        <WorkoutSavedExercises
-          v-if="isSavedOpen"
-          :exercises="savedExercises"
-          :deleting-id="deletingExerciseId"
-          @delete="deleteCustomExercise"
+        <AppUpgradeNote
+          v-if="isRoundsLocked"
+          :note="$t('limits.rounds', { count: limits.maxRounds })"
         />
 
-        <UCard
-          v-for="(item, index) in form.items"
-          :key="item.id"
-        >
-          <template #header>
+        <section class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg font-semibold text-highlighted">
+              {{ $t('builder.exercisesTitle') }}
+            </h2>
+            <UBadge
+              color="neutral"
+              variant="subtle"
+              :label="$t('builder.repeats', { count: form.rounds })"
+            />
+            <UButton
+              class="ml-auto lg:hidden"
+              color="neutral"
+              variant="ghost"
+              size="md"
+              :icon="isSavedOpen ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+              :label="$t('builder.myExercises')"
+              :aria-expanded="isSavedOpen"
+              @click="isSavedOpen = !isSavedOpen"
+            />
+          </div>
+
+          <WorkoutSavedExercises
+            v-if="isSavedOpen"
+            class="lg:hidden"
+            :exercises="savedExercises"
+            :deleting-id="deletingExerciseId"
+            @delete="deleteCustomExercise"
+          />
+
+          <section
+            v-for="(item, index) in form.items"
+            :key="item.id"
+            class="flex flex-col gap-4 border-t border-default pt-4"
+          >
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-semibold text-highlighted">
                 {{ $t('builder.exerciseHeading', { index: index + 1 }) }}
@@ -206,48 +254,109 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
                 />
               </div>
             </div>
-          </template>
 
-          <WorkoutItemRow
-            :item="item"
-            :name="`items.${index}`"
-            :saved="savedExercises"
-            :is-saving="savingItemId === item.id"
-            @patch="patch => Object.assign(item, patch)"
-            @save="saveCustomExercise(item)"
+            <WorkoutItemRow
+              :item="item"
+              :name="`items.${index}`"
+              :saved="savedExercises"
+              :is-saving="savingItemId === item.id"
+              @patch="patch => Object.assign(item, patch)"
+              @save="saveCustomExercise(item)"
+            />
+          </section>
+
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-plus"
+            :label="$t('builder.add')"
+            block
+            :disabled="form.items.length >= limits.maxItems"
+            @click="form.items.push(createDraftItem())"
           />
-        </UCard>
 
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-plus"
-          :label="$t('builder.add')"
-          block
-          :disabled="form.items.length >= limits.maxItems"
-          @click="form.items.push(createDraftItem())"
-        />
+          <AppUpgradeNote
+            v-if="isItemsLocked"
+            :note="$t('limits.items', { count: limits.maxItems })"
+          />
+        </section>
+      </div>
 
-        <AppUpgradeNote
-          v-if="isItemsLocked"
-          :note="$t('limits.items', { count: limits.maxItems })"
-        />
-      </section>
-
-      <div class="sticky bottom-0 border-t border-default bg-default pb-safe">
-        <div class="flex items-center justify-between gap-4 py-4">
-          <div class="flex flex-col">
-            <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('builder.total') }}</span>
-            <span class="text-lg font-semibold text-highlighted tabular-nums">{{ formatDuration(estimatedSeconds, t) }}</span>
+      <!-- Phones and tablets keep the summary in a bar above the tab bar. -->
+      <div class="sticky bottom-12 z-10 -mx-4 border-t border-default bg-default px-4 py-3 sm:-mx-6 sm:px-6 md:bottom-0 md:pb-safe lg:hidden">
+        <div class="flex items-center gap-4">
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            <WorkoutMiniStrip
+              :rounds="form.rounds ?? 0"
+              :items="plan.items"
+              :round-break-seconds="form.roundBreakSeconds ?? 0"
+            />
+            <div class="flex flex-col">
+              <span class="text-xs text-muted">{{ $t('builder.total') }}</span>
+              <span class="text-sm font-semibold text-highlighted tabular-nums">{{ totalLabel }}</span>
+            </div>
           </div>
           <UButton
             type="submit"
             icon="i-lucide-check"
-            :label="$t('builder.save')"
+            :label="saveLabel"
             :loading="isSaving"
           />
         </div>
       </div>
+
+      <!-- From `lg` the same summary, "My exercises" and Save sit beside the editor. -->
+      <aside class="hidden flex-col gap-6 lg:flex">
+        <UCard
+          class="lg:sticky lg:top-20 lg:self-start"
+          :ui="{ body: 'flex flex-col gap-4' }"
+        >
+          <WorkoutMiniStrip
+            :rounds="form.rounds ?? 0"
+            :items="plan.items"
+            :round-break-seconds="form.roundBreakSeconds ?? 0"
+          />
+          <div class="flex flex-col">
+            <span class="text-sm text-muted">{{ $t('builder.total') }}</span>
+            <span class="text-2xl font-semibold text-highlighted tabular-nums">{{ totalLabel }}</span>
+          </div>
+          <UButton
+            type="submit"
+            icon="i-lucide-check"
+            block
+            :label="saveLabel"
+            :loading="isSaving"
+          />
+        </UCard>
+
+        <section class="flex flex-col gap-3">
+          <UButton
+            class="self-start"
+            color="neutral"
+            variant="ghost"
+            size="md"
+            :icon="isSavedOpen ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            :label="$t('builder.myExercises')"
+            :aria-expanded="isSavedOpen"
+            @click="isSavedOpen = !isSavedOpen"
+          />
+          <WorkoutSavedExercises
+            v-if="isSavedOpen"
+            :exercises="savedExercises"
+            :deleting-id="deletingExerciseId"
+            @delete="deleteCustomExercise"
+          />
+        </section>
+      </aside>
     </UForm>
+
+    <AppConfirmDialog
+      :open="isLeaveConfirmOpen"
+      :title="$t('builder.unsavedTitle')"
+      :description="$t('builder.unsavedBody')"
+      :confirm-label="$t('builder.unsavedConfirm')"
+      @confirm="closeLeaveConfirm(true)"
+      @update:open="!$event && closeLeaveConfirm(false)"
+    />
   </div>
 </template>

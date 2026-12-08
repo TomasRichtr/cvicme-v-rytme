@@ -1,15 +1,27 @@
 import { expect } from '@playwright/test'
 import { MIX_NAME, REPS_NAME } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
+import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
 
 test('lists the seeded routines', async ({ page }) => {
   await visit(page, '/')
   await expect(page.getByRole('heading', { level: 1, name: 'Your workouts' })).toBeVisible()
   for (const name of [MIX_NAME, REPS_NAME]) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
-  // Icon-only buttons render square.
+  // Icon-only buttons render square and centre their icon ("Edit" is a link).
   for (const name of ['Edit workout', 'Delete workout']) {
-    for (const control of await page.getByRole('button', { name, exact: true }).all()) await expectMinTarget(control, 44)
+    for (const control of await page.getByLabel(name, { exact: true }).all()) {
+      await expectMinTarget(control, 44)
+      await expectCentered(control)
+    }
   }
+  // Every other button centres its content too, a stretched one ("Start") its icon and label together.
+  await expectCentered(page.getByRole('button', { name: /theme$|^Switch to|^Account menu$/ }))
+  await expectCentered(page.getByRole('link', { name: /^(Start|New workout)$/ }))
   await expectAccessible(page)
+
+  await page.getByLabel('Delete workout', { exact: true }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expectCentered(dialog.getByRole('button'))
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 })

@@ -15,7 +15,7 @@ const isActive = (code: string): boolean => isMounted.value && locale.value === 
       size="md"
       :color="isActive(code) ? 'primary' : 'neutral'"
       :variant="isActive(code) ? 'solid' : 'ghost'"
-      :class="index === 0 ? 'rounded-r-none' : '-ml-px rounded-l-none'"
+      :class="index === 0 ? 'min-h-11 min-w-11 rounded-r-none' : '-ml-px min-h-11 min-w-11 rounded-l-none'"
       :aria-label="$t(`common.locales.${code}.switchTo`)"
       :aria-pressed="isActive(code)"
       :aria-hidden="!isMounted"

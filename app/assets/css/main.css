@@ -69,6 +69,11 @@
 
   --ui-border: #D3DAE0;
 
+  /* One radius for every control and surface. Nuxt UI scales its corners from these, so they collapse to 4 px. */
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+
   /* Derived: the palette has one neutral line and one strong neutral per scheme. */
   --ui-text-toned: var(--ui-text);
   --ui-text-inverted: var(--ui-bg);
@@ -118,27 +123,28 @@
 }
 
 .page-enter-active,
-.page-leave-active,
-.fade-enter-active,
-.fade-leave-active {
+.page-leave-active {
   @apply transition-all duration-200 ease-out;
 }
 
-.page-enter-from,
-.fade-enter-from {
+.page-enter-from {
   @apply opacity-0 translate-y-2;
 }
 
-.page-leave-to,
-.fade-leave-to {
+.page-leave-to {
   @apply opacity-0;
 }
 
-/* Targets, not text: no long-press selection or callout, no double-tap zoom delay. */
-:where(button, a, [role='button'], [role='link']) {
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-touch-callout: none;
+/*
+ * Targets, not text: no long-press selection or callout, no double-tap zoom delay. In `base` so that utilities
+ * still win; keep it to these properties, never layout: the selector hits every button and link.
+ */
+@layer base {
+  :where(button, a, [role='button'], [role='link']) {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 /*
@@ -153,9 +159,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-bump,
   .page-enter-active,
-  .page-leave-active,
-  .fade-enter-active,
-  .fade-leave-active {
+  .page-leave-active {
     animation: none;
     transition: none;
   }

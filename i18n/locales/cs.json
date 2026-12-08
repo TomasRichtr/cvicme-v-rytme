@@ -2,14 +2,17 @@
   "common": {
     "back": "Zpět na tréninky",
     "cancel": "Zrušit",
+    "retry": "Zkusit znovu",
+    "language": "Jazyk",
     "units": { "hour": "h", "minute": "min", "second": "s" },
     "locales": { "en": { "switchTo": "Přepnout do angličtiny" }, "cs": { "switchTo": "Přepnout do češtiny" } },
-    "theme": { "followSystem": "Podle systému", "light": "Světlý motiv", "dark": "Tmavý motiv" }
+    "theme": { "label": "Motiv", "options": { "system": "Systém", "light": "Světlý", "dark": "Tmavý" }, "followSystem": "Podle systému", "light": "Světlý motiv", "dark": "Tmavý motiv" }
   },
   "nav": {
     "home": "Cvičme v rytmu – tréninky",
     "workouts": "Tréninky",
     "history": "Historie",
+    "primary": "Hlavní navigace",
     "accountMenu": "Nabídka účtu",
     "signOut": "Odhlásit se"
   },
@@ -26,6 +29,7 @@
   },
   "workouts": {
     "title": "Vaše tréninky",
+    "loadFailed": "Tréninky se nepodařilo načíst",
     "start": "Start",
     "new": "Nový trénink",
     "edit": "Upravit trénink",
@@ -36,6 +40,8 @@
     "inProgressDescription": "„{name}“ je pozastaven tam, kde jste skončili.",
     "continue": "Pokračovat",
     "discard": "Zahodit",
+    "discardTitle": "Zahodit rozpracovaný trénink?",
+    "discardBody": "„{name}“ se neuloží do historie a příště začne od začátku.",
     "deleteTitle": "Smazat tento trénink?",
     "deleteBody": "„{name}“ bude nenávratně odstraněn.",
     "deleteConfirm": "Smazat trénink",
@@ -57,9 +63,16 @@
     "remove": "Odebrat cvik",
     "add": "Přidat cvik",
     "total": "Celková doba",
+    "untimed": "Žádné cviky na čas",
     "save": "Uložit trénink",
+    "saving": "Ukládání…",
+    "unsavedTitle": "Zahodit změny?",
+    "unsavedBody": "Změny v tomto tréninku nejsou uložené.",
+    "unsavedConfirm": "Zahodit změny",
     "exerciseLabel": "Cvik",
     "exercisePlaceholder": "Vyberte cvik",
+    "searchExercise": "Hledat cvik",
+    "noExerciseFound": "Žádný odpovídající cvik",
     "customNameLabel": "Název cviku",
     "customNamePlaceholder": "např. dřepy s výskokem",
     "durationLabel": "Délka (s)",
@@ -97,7 +110,7 @@
     "stopBody": "Dosavadní postup se uloží do historie.",
     "keepGoing": "Jdu dál",
     "stopConfirm": "Zastavit trénink",
-    "repsUnit": "opakování"
+    "repsUnit": "{count} opakování"
   },
   "summary": {
     "complete": "Trénink dokončen",
@@ -107,6 +120,12 @@
     "notSaved": "Tuto relaci se nepodařilo uložit do historie."
   },
   "history": {
+    "loadFailed": "Historii se nepodařilo načíst",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "workout": "Trénink",
+    "started": "Zahájeno",
+    "duration": "Délka",
     "emptyTitle": "Zatím žádné záznamy",
     "emptyDescription": "Dokončené i předčasně ukončené tréninky se zobrazí zde."
   },

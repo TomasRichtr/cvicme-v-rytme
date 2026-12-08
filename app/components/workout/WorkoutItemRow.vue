@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import type { RadioGroupItem, SelectItem } from '@nuxt/ui'
+import type { RadioGroupItem } from '@nuxt/ui'
 import type { ExerciseMode } from '#shared/exercises'
 import { MAX_REPS, MAX_SECONDS } from '#shared/workout/schema'
 import type { CustomExercise } from '#shared/workout/types'
-import type { DraftItem } from '~/utils/workout-builder'
+import type { DraftItem, ExerciseOption } from '~/utils/workout-builder'
 
 const props = defineProps<{ item: DraftItem, name: string, saved: CustomExercise[], isSaving: boolean }>()
 const emit = defineEmits<{ patch: [patch: Partial<DraftItem>], save: [] }>()
 
 const { t } = useI18n()
-const exerciseItems = computed<SelectItem[][]>(() => exerciseOptions(props.saved, t))
+const exerciseItems = computed<ExerciseOption[][]>(() => exerciseOptions(props.saved, t))
 const modeItems = computed<RadioGroupItem[]>(() => modeOptions(t))
+
+const isSheetOpen = shallowRef(false)
+const isPhone = useMediaQuery('(max-width: 639px)')
+const isMounted = useMounted()
+
+// The server cannot know the viewport: the dropdown renders first and phones switch to the sheet once mounted.
+const usesSheet = computed(() => isMounted.value && isPhone.value)
 
 const isCustom = computed(() => props.item.exercise.type === 'custom')
 const selectedKey = computed(() => selectedExerciseValue(props.item.exercise, props.saved))
@@ -24,7 +31,17 @@ const canSave = computed(() => selectedKey.value === CUSTOM_EXERCISE_KEY && cust
       :name="`${name}.exercise`"
       :label="$t('builder.exerciseLabel')"
     >
+      <WorkoutExerciseSheet
+        v-if="usesSheet"
+        v-model:open="isSheetOpen"
+        :items="exerciseItems"
+        :selected="selectedKey"
+        :title="$t('builder.exerciseLabel')"
+        :placeholder="$t('builder.exercisePlaceholder')"
+        @select="emit('patch', exercisePatchFor($event, saved))"
+      />
       <USelectMenu
+        v-else
         :model-value="selectedKey"
         :items="exerciseItems"
         value-key="value"
@@ -72,7 +89,7 @@ const canSave = computed(() => selectedKey.value === CUSTOM_EXERCISE_KEY && cust
       orientation="horizontal"
       :ui="{
         fieldset: 'gap-2',
-        item: 'flex-1 justify-center border-0 py-2 text-sm ring ring-inset ring-default has-data-[state=checked]:ring-primary/50'
+        item: 'min-h-11 flex-1 justify-center border-0 py-2 text-sm ring ring-inset ring-default has-data-[state=checked]:ring-primary/50'
       }"
       @update:model-value="emit('patch', { mode: $event as ExerciseMode })"
     />

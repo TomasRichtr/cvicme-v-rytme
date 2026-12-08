@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { MIX_NAME, REPS_NAME, routineId } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
+import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
 
 const clock = (page: Page): Locator => page.locator('[data-slot=value]')
@@ -12,6 +13,8 @@ test('runs, pauses, resumes and stops behind a confirmation', async ({ page, req
   await expect(page.getByRole('timer')).toHaveText('0:10')
   await expect(control(page, 'Start')).toBeVisible()
   await expect(control(page, 'Stop')).toBeDisabled()
+  await expectCentered(control(page, 'Start'))
+  await expectCentered(control(page, 'Stop'))
   await expectAccessible(page)
 
   await control(page, 'Start').click()
@@ -20,6 +23,8 @@ test('runs, pauses, resumes and stops behind a confirmation', async ({ page, req
 
   await expectMinTarget(control(page, 'Pause'), 48)
   for (const name of ['Previous', 'Restart', 'Skip']) await expectMinTarget(control(page, name), 44)
+  // Stretched step controls centre icon and label together.
+  for (const name of ['Pause', 'Previous', 'Restart', 'Skip']) await expectCentered(control(page, name))
   await expectAccessible(page)
 
   await control(page, 'Pause').click()
@@ -35,6 +40,7 @@ test('runs, pauses, resumes and stops behind a confirmation', async ({ page, req
   await control(page, 'Stop').click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('Stop this workout?')).toBeVisible()
+  await expectCentered(dialog.getByRole('button'))
   await expectAccessible(page)
   await control(page, 'Keep going').click()
   await expect(dialog).toBeHidden()
@@ -53,6 +59,7 @@ test('offers Done on a reps step and shows the summary once the routine ends', a
   await expect(clock(page)).toHaveText('12')
   await expect(control(page, 'Done')).toBeVisible()
   await expect(control(page, 'Pause')).toHaveCount(0)
+  await expectCentered(control(page, 'Done'))
   await expectAccessible(page)
 
   await control(page, 'Done').click()

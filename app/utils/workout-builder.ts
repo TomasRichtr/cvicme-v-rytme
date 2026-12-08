@@ -1,4 +1,4 @@
-import type { RadioGroupItem, SelectItem } from '@nuxt/ui'
+import type { RadioGroupItem } from '@nuxt/ui'
 import { z } from 'zod'
 import { DEFAULT_EXERCISES, EXERCISE_CATEGORIES, EXERCISE_MODES, EXERCISES, getExercise } from '#shared/exercises'
 import type { ExerciseCategory, ExerciseMode } from '#shared/exercises'
@@ -38,7 +38,12 @@ export type DraftPlan = { name: string, rounds: number | null, roundBreakSeconds
 
 export const exerciseModeLabel = (mode: ExerciseMode, t: Translate): string => t(mode === 'time' ? 'builder.mode.timed' : 'builder.mode.reps')
 
-const toCategoryOptions = (category: ExerciseCategory, t: Translate): SelectItem[] => [
+// Only rests and the countdown would be timed in a routine without a timed exercise, so no total is shown for it.
+export const hasTimedSteps = (plan: Pick<WorkoutPlan, 'items'>): boolean => plan.items.some(({ mode }) => mode === 'time')
+
+export type ExerciseOption = { type?: 'label', label?: string, description?: string, icon?: string, value?: string }
+
+const toCategoryOptions = (category: ExerciseCategory, t: Translate): ExerciseOption[] => [
   { type: 'label', label: t(`exercises.categories.${category}`) },
   ...EXERCISES.filter(exercise => exercise.category === category).map(({ key, mode }) => ({ label: t(`exercises.${key}.name`), value: key, description: exerciseModeLabel(mode, t) }))
 ]
@@ -47,12 +52,12 @@ const savedExerciseValue = (id: string): string => `${SAVED_EXERCISE_PREFIX}${id
 
 export const savedExerciseIcon = (value: string): string | undefined => (value.startsWith(SAVED_EXERCISE_PREFIX) ? SAVED_EXERCISE_ICON : undefined)
 
-const toSavedOptions = (saved: readonly CustomExercise[], t: Translate): SelectItem[] => [
+const toSavedOptions = (saved: readonly CustomExercise[], t: Translate): ExerciseOption[] => [
   { type: 'label', label: t('builder.myExercises') },
   ...saved.map(({ id, name, mode }) => ({ label: name, value: savedExerciseValue(id), icon: SAVED_EXERCISE_ICON, description: exerciseModeLabel(mode, t) }))
 ]
 
-export const exerciseOptions = (saved: readonly CustomExercise[], t: Translate): SelectItem[][] => [
+export const exerciseOptions = (saved: readonly CustomExercise[], t: Translate): ExerciseOption[][] => [
   ...(saved.length > 0 ? [toSavedOptions(saved, t)] : []),
   [{ type: 'label', label: t('exercises.custom') }, { label: t('exercises.customOption'), value: CUSTOM_EXERCISE_KEY, icon: 'i-lucide-pen-line' }],
   ...(Object.keys(EXERCISE_CATEGORIES) as ExerciseCategory[]).map(category => toCategoryOptions(category, t))

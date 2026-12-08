@@ -2,14 +2,17 @@
   "common": {
     "back": "Back to workouts",
     "cancel": "Cancel",
+    "retry": "Try again",
+    "language": "Language",
     "units": { "hour": "h", "minute": "min", "second": "s" },
     "locales": { "en": { "switchTo": "Switch to English" }, "cs": { "switchTo": "Switch to Czech" } },
-    "theme": { "followSystem": "Follow system theme", "light": "Light theme", "dark": "Dark theme" }
+    "theme": { "label": "Theme", "options": { "system": "Auto", "light": "Light", "dark": "Dark" }, "followSystem": "Follow system theme", "light": "Light theme", "dark": "Dark theme" }
   },
   "nav": {
     "home": "Cvičme v rytmu – workouts",
     "workouts": "Workouts",
     "history": "History",
+    "primary": "Main navigation",
     "accountMenu": "Account menu",
     "signOut": "Sign out"
   },
@@ -26,6 +29,7 @@
   },
   "workouts": {
     "title": "Your workouts",
+    "loadFailed": "Workouts could not be loaded",
     "start": "Start",
     "new": "New workout",
     "edit": "Edit workout",
@@ -36,6 +40,8 @@
     "inProgressDescription": "{name} is paused where you left it.",
     "continue": "Continue",
     "discard": "Discard",
+    "discardTitle": "Discard this run?",
+    "discardBody": "“{name}” will not be saved to history and will start from the beginning next time.",
     "deleteTitle": "Delete this workout?",
     "deleteBody": "“{name}” will be removed permanently.",
     "deleteConfirm": "Delete workout",
@@ -57,9 +63,16 @@
     "remove": "Remove exercise",
     "add": "Add exercise",
     "total": "Timed total",
+    "untimed": "No timed exercises",
     "save": "Save workout",
+    "saving": "Saving…",
+    "unsavedTitle": "Discard your changes?",
+    "unsavedBody": "Your changes to this workout are not saved.",
+    "unsavedConfirm": "Discard changes",
     "exerciseLabel": "Exercise",
     "exercisePlaceholder": "Choose an exercise",
+    "searchExercise": "Search exercises",
+    "noExerciseFound": "No matching exercise",
     "customNameLabel": "Exercise name",
     "customNamePlaceholder": "e.g. Wall sit",
     "durationLabel": "Duration (s)",
@@ -97,7 +110,7 @@
     "stopBody": "Your progress so far will be saved to history.",
     "keepGoing": "Keep going",
     "stopConfirm": "Stop workout",
-    "repsUnit": "rep | reps"
+    "repsUnit": "{count} rep | {count} reps"
   },
   "summary": {
     "complete": "Workout complete",
@@ -107,6 +120,12 @@
     "notSaved": "This session could not be saved to your history."
   },
   "history": {
+    "loadFailed": "History could not be loaded",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "workout": "Workout",
+    "started": "Started",
+    "duration": "Duration",
     "emptyTitle": "No sessions yet",
     "emptyDescription": "Your finished and stopped workouts will show up here."
   },

@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import type { Workout, WorkoutPlan } from '../../shared/workout/types'
+import type { CustomExercise, Workout, WorkoutPlan } from '../../shared/workout/types'
 
 export const MIX_NAME = 'Interval mix'
 export const REPS_NAME = 'Reps only'
@@ -52,6 +52,11 @@ export const routineId = async (api: APIRequestContext, name: string): Promise<s
 
 export const removeRoutine = async (api: APIRequestContext, name: string): Promise<void> => {
   for (const { id } of (await listWorkouts(api)).filter(workout => workout.name === name)) await api.delete(`/api/workouts/${id}`)
+}
+
+export const removeSavedExercise = async (api: APIRequestContext, name: string): Promise<void> => {
+  const exercises = (await (await api.get('/api/custom-exercises')).json()) as CustomExercise[]
+  for (const { id } of exercises.filter(exercise => exercise.name === name)) await api.delete(`/api/custom-exercises/${id}`)
 }
 
 const seedWorkouts = async (api: APIRequestContext): Promise<void> => {

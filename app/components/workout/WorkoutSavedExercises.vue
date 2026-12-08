@@ -14,50 +14,42 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <UCard :ui="{ body: 'flex flex-col gap-3' }">
-    <h3 class="font-semibold text-highlighted">
-      {{ $t('builder.myExercises') }}
-    </h3>
-
+  <div class="flex flex-col gap-2">
     <p
       v-if="exercises.length === 0"
-      class="text-sm text-muted"
+      class="border border-default p-4 text-sm text-muted"
     >
       {{ $t('builder.savedEmpty') }}
     </p>
 
     <template v-else>
-      <ul class="flex flex-col gap-2">
+      <ul class="border border-default divide-y divide-default">
         <li
           v-for="exercise in exercises"
           :key="exercise.id"
-          class="flex items-center justify-between gap-3"
+          class="flex min-h-12 items-center gap-3 ps-3 pe-1"
         >
-          <span class="flex min-w-0 items-center gap-2">
-            <UIcon
-              name="i-lucide-user"
-              class="size-4 shrink-0 text-dimmed"
-            />
-            <span class="truncate">{{ exercise.name }}</span>
-          </span>
-          <span class="flex shrink-0 items-center gap-2">
-            <UBadge
+          <UIcon
+            name="i-lucide-user"
+            class="size-4 shrink-0 text-dimmed"
+          />
+          <span class="min-w-0 flex-1 truncate">{{ exercise.name }}</span>
+          <UBadge
+            color="neutral"
+            variant="subtle"
+            :label="exerciseModeLabel(exercise.mode, t)"
+          />
+          <UTooltip :text="$t('builder.deleteSaved')">
+            <UButton
+              icon="i-lucide-trash"
               color="neutral"
-              variant="subtle"
-              :label="exerciseModeLabel(exercise.mode, t)"
+              variant="ghost"
+              size="md"
+              :aria-label="$t('builder.deleteSaved')"
+              :loading="deletingId === exercise.id"
+              @click="emit('delete', exercise.id)"
             />
-            <UTooltip :text="$t('builder.deleteSaved')">
-              <UButton
-                icon="i-lucide-trash"
-                color="neutral"
-                variant="ghost"
-                size="md"
-                :aria-label="$t('builder.deleteSaved')"
-                :loading="deletingId === exercise.id"
-                @click="emit('delete', exercise.id)"
-              />
-            </UTooltip>
-          </span>
+          </UTooltip>
         </li>
       </ul>
 
@@ -65,5 +57,5 @@ const { t } = useI18n()
         {{ $t('builder.deleteHint') }}
       </p>
     </template>
-  </UCard>
+  </div>
 </template>
