@@ -28,9 +28,10 @@ export default defineAppConfig({
         size: 'lg'
       }
     },
-    // A tag's remove button keeps a 44 px target without making the chip taller than its text.
+    // A tag's remove button keeps a 44 px target without making the chip taller than its text. Its padding mirrors its
+    // negative margins, so the hover colour (`bg-clip-content`) fills only the part inside the chip.
     inputTags: {
-      slots: { base: 'min-h-11', itemDelete: 'h-11 w-11 justify-center -my-3 -mx-2' },
+      slots: { base: 'min-h-11', itemDelete: 'h-11 w-11 justify-center -my-3 -mx-2 px-2 py-3 bg-clip-content' },
       defaultVariants: {
         size: 'lg'
       }

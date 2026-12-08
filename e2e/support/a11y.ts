@@ -8,6 +8,29 @@ export const expectMinTarget = async (control: Locator, size: number): Promise<v
   expect(box?.width ?? 0, 'width').toBeGreaterThanOrEqual(size)
 }
 
+// The counterpart of a target taller than its control (a tag's remove button): the colour the control shows for it on
+// hover fills only the box the control gives it.
+export const expectHoverColourInside = async (control: Locator, container: Locator): Promise<void> => {
+  await control.hover()
+  // Phones have no hover (Tailwind wraps `hover:` in `@media (hover: hover)`); elsewhere the colour must be on, or there is nothing to contain.
+  if (await control.page().evaluate(() => matchMedia('(hover: hover)').matches)) {
+    await expect.poll(() => control.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+  }
+  const painted = await control.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    const style = getComputedStyle(element)
+    // A colour clipped to the content box (`bg-clip-content`) stays out of the padding.
+    const inset = (padding: string): number => (style.backgroundClip === 'content-box' ? Number.parseFloat(padding) : 0)
+    const padding = { top: inset(style.paddingTop), right: inset(style.paddingRight), bottom: inset(style.paddingBottom), left: inset(style.paddingLeft) }
+    return { x: x + padding.left, y: y + padding.top, right: x + width - padding.right, bottom: y + height - padding.bottom }
+  })
+  const box = await container.boundingBox()
+  if (!box) throw new Error('The container is not rendered')
+  // How far the colour reaches outside the box on each side. Layout rounds to 1/64 px, hence the tolerance of 1 px.
+  const outside = { left: box.x - painted.x, top: box.y - painted.y, right: painted.right - box.x - box.width, bottom: painted.bottom - box.y - box.height }
+  for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(outside[side], `${side}: the hover colour stays inside`).toBeLessThanOrEqual(1)
+}
+
 // Enter and leave transitions read as low-contrast text to axe; the ring and playhead never settle.
 const TRANSITIONING = '[class*="-enter-"], [class*="-leave-"]'
 const PERPETUAL_MOTION = '[data-slot=ring], [data-slot=playhead]'

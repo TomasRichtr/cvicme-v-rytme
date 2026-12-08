@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import type { Workout } from '../shared/workout/types'
 import { BUILDER_NAME, MIX_TAG, removeRoutine, removeSavedExercise, REPS_TAG, TAGGED_NAME } from './support/account'
-import { expectAccessible, expectMinTarget } from './support/a11y'
+import { expectAccessible, expectHoverColourInside, expectMinTarget } from './support/a11y'
 import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
 import { withSpareRoutine } from './support/spareRoutine'
@@ -72,6 +72,8 @@ test('tags a routine and shows the tags on the list', async ({ page, request }) 
   const remove = page.getByRole('button', { name: 'fifth', exact: true })
   await expectMinTarget(remove, 44)
   await expectCentered(remove)
+  // Its 44 px target is taller than its chip: only the chip's part of it shows the hover colour.
+  await expectHoverColourInside(remove, remove.locator('..'))
   await remove.click()
   await expect(page.getByText('fifth', { exact: true })).toHaveCount(0)
   await expect(page.getByText('A workout can have at most 5 tags.')).toHaveCount(0)
