@@ -16,8 +16,9 @@
     "postbuild": "drizzle-kit migrate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && tsc --noEmit -p e2e/tsconfig.json",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
@@ -36,8 +37,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "^1.17.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",

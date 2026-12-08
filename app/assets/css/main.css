@@ -13,6 +13,95 @@
       transform: scale(1);
     }
   }
+
+  /* Clock size: 42 vh at most on phones. */
+  --container-timer: min(18rem, 42dvh);
+
+  /* Clock numerals: 96 px, never taller than a third of the ring (which is a size container). */
+  --text-clock: min(6rem, calc(100cqw / 3));
+  --text-clock--line-height: 1;
+  /* Five characters ("10:00") take a quarter of the ring instead. */
+  --text-clock-long: min(4.5rem, calc(100cqw / 4));
+  --text-clock-long--line-height: 1;
+
+  /* Phase colours (light). The dark pair sits in `.dark` below. */
+  --color-phase-work: #F04E00;
+  --color-phase-rest: #0F8F84;
+  --color-phase-prepare: #53606E;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --container-timer: min(28rem, 55dvh);
+  }
+}
+
+/* Landscape phones have little height; the `short:` variant shares this condition. */
+@media (orientation: landscape) and (max-height: 40rem) {
+  :root {
+    --container-timer: min(16rem, 42dvh);
+  }
+}
+
+@custom-variant short (@media (orientation: landscape) and (max-height: 40rem));
+
+/*
+ * Direction C "Metronome". Unlayered on purpose: Nuxt UI declares these in `@layer theme`
+ * (`--ui-primary` resolves to the 500/400 shade of the palette named in `app.config.ts`),
+ * so anything outside a layer wins in both schemes. `.dark` must stay after `:root`.
+ */
+:root {
+  --ui-primary: #116B66;
+  --ui-secondary: #0F8F84;
+  --ui-success: #16794A;
+  --ui-info: #175CD3;
+  --ui-warning: #946200;
+  --ui-error: #B42318;
+
+  --ui-text: #0E141B;
+  --ui-text-muted: #53606E;
+  --ui-text-dimmed: #53606E;
+  --ui-text-highlighted: #0E141B;
+
+  --ui-bg: #FFFFFF;
+  --ui-bg-muted: #F3F5F7;
+  --ui-bg-elevated: #E9EDF1;
+
+  --ui-border: #D3DAE0;
+
+  /* Derived: the palette has one neutral line and one strong neutral per scheme. */
+  --ui-text-toned: var(--ui-text);
+  --ui-text-inverted: var(--ui-bg);
+  --ui-bg-accented: var(--ui-border);
+  --ui-bg-inverted: var(--ui-text);
+  --ui-border-muted: var(--ui-border);
+  --ui-border-accented: var(--ui-border);
+  --ui-border-inverted: var(--ui-text);
+  --ui-border-bg: var(--ui-bg);
+}
+
+.dark {
+  --color-phase-work: #FF7A1A;
+  --color-phase-rest: #2DD4BF;
+  --color-phase-prepare: #98A2B3;
+
+  --ui-primary: #2DD4BF;
+  --ui-secondary: #2DD4BF;
+  --ui-success: #75E0A7;
+  --ui-info: #84CAFF;
+  --ui-warning: #FBD44C;
+  --ui-error: #FDA29B;
+
+  --ui-text: #FFFFFF;
+  --ui-text-muted: #98A2B3;
+  --ui-text-dimmed: #98A2B3;
+  --ui-text-highlighted: #FFFFFF;
+
+  --ui-bg: #0B0F13;
+  --ui-bg-muted: #11161B;
+  --ui-bg-elevated: #171E25;
+
+  --ui-border: #27313B;
 }
 
 /* Needs `viewport-fit=cover`; replaces `p*-*` on the same side, so never combine them. */
@@ -43,4 +132,31 @@
 .page-leave-to,
 .fade-leave-to {
   @apply opacity-0;
+}
+
+/* Targets, not text: no long-press selection or callout, no double-tap zoom delay. */
+:where(button, a, [role='button'], [role='link']) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/*
+ * One focus ring everywhere. Unlayered because component utilities would otherwise dilute it
+ * (`outline-primary/25`, `outline-3`, `outline-none`).
+ */
+:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bump,
+  .page-enter-active,
+  .page-leave-active,
+  .fade-enter-active,
+  .fade-leave-active {
+    animation: none;
+    transition: none;
+  }
 }

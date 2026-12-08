@@ -13,7 +13,7 @@ const isComplete = computed(() => props.completedRounds >= props.totalRounds)
       />
     </div>
     <div class="flex flex-col gap-1">
-      <h1 class="text-3xl font-bold text-highlighted sm:text-4xl">
+      <h1 class="text-3xl font-semibold text-highlighted sm:text-4xl">
         {{ isComplete ? $t('summary.complete') : $t('summary.stopped') }}
       </h1>
       <p class="text-muted">
@@ -23,19 +23,20 @@ const isComplete = computed(() => props.completedRounds >= props.totalRounds)
 
     <div class="flex gap-8">
       <div class="flex flex-col">
-        <span class="text-3xl font-bold text-highlighted tabular-nums">{{ completedRounds }} / {{ totalRounds }}</span>
+        <span class="text-3xl font-semibold text-highlighted tabular-nums">{{ completedRounds }} / {{ totalRounds }}</span>
         <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('summary.rounds') }}</span>
       </div>
       <div class="flex flex-col">
-        <span class="text-3xl font-bold text-highlighted tabular-nums">{{ formatDuration(durationSeconds, $t) }}</span>
+        <span class="text-3xl font-semibold text-highlighted tabular-nums">{{ formatDuration(durationSeconds, $t) }}</span>
         <span class="text-xs tracking-wide text-dimmed uppercase">{{ $t('summary.time') }}</span>
       </div>
     </div>
 
     <UButton
       to="/"
+      block
       :label="$t('common.back')"
-      class="w-full sm:w-auto sm:min-w-64"
+      class="min-h-12"
     />
     <p
       v-if="!isSaved"

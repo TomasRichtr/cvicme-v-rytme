@@ -1,14 +1,18 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'orange',
+      primary: 'teal',
       secondary: 'teal',
       neutral: 'zinc'
     },
     button: {
       defaultVariants: {
         size: 'lg'
-      }
+      },
+      compoundVariants: [
+        // Icon-only buttons render square; 44 px is the smallest target that works mid-workout.
+        { square: true, class: 'min-h-11 min-w-11' }
+      ]
     },
     input: {
       defaultVariants: {

@@ -12,7 +12,7 @@ type StepControl = Readonly<{ icon: string, label: string, run: () => void, disa
 
 const TICK_INTERVAL_MS = 100
 const ADVANCE_DEBOUNCE_MS = 300
-const TONE_CLASSES: Record<Tone, string> = { exercise: 'bg-primary/20', rest: 'bg-secondary/20', prepare: 'bg-elevated' }
+const TONE_CLASSES: Record<Tone, string> = { exercise: 'from-phase-work', rest: 'from-phase-rest', prepare: 'from-phase-prepare' }
 const ANNOUNCEMENTS: Partial<Record<TimelineStep['kind'], VoiceCue>> = { prepare: 'prepare', exercise: 'start' }
 // Tighter than default so three Czech labels fit one phone row.
 const STEP_CONTROL_UI = { base: 'gap-1.5 px-2', leadingIcon: 'size-4' }
@@ -51,6 +51,11 @@ const remainingMs = computed(() => {
 })
 const remainingSeconds = computed(() => Math.ceil(remainingMs.value / 1000))
 
+const isReducedMotion = usePreferredReducedMotion()
+
+// Reduced motion steps once a second instead of following every tick.
+const clockMs = computed(() => (isReducedMotion.value === 'reduce' ? remainingSeconds.value * 1000 : remainingMs.value))
+
 const tone = computed<Tone>(() => {
   if (step.value?.kind === 'exercise') return 'exercise'
   if (step.value?.kind === 'prepare') return 'prepare'
@@ -79,6 +84,9 @@ const subtitle = computed(() => {
 })
 
 const repsTarget = computed(() => step.value?.item?.targetReps ?? DEFAULT_EXERCISES.reps)
+
+// Rep steps say their unit next to what comes next; the ring holds numerals only.
+const upNext = computed(() => [isTimed.value ? null : t('player.repsUnit', repsTarget.value), subtitle.value].filter(Boolean).join(' · '))
 
 const roundLabel = computed(() => (phase.value === 'finished' ? t('player.finished') : t('player.round', { current: Math.max(1, step.value?.round ?? 0), total: props.workout.rounds })))
 
@@ -182,6 +190,13 @@ const jumpTo = (index: number): void => {
   if (wasPaused) pause()
 }
 
+// Sampled after `beginStep` or a resume refreshed `now`: the step length the playhead has left to sweep.
+const sweepMs = shallowRef(0)
+watch([stepIndex, phase, isReducedMotion], () => {
+  const isSweeping = phase.value === 'running' && isTimed.value && isReducedMotion.value !== 'reduce'
+  sweepMs.value = isSweeping ? Math.max(0, (endsAt.value ?? 0) - now.value) : 0
+})
+
 const stepControls = computed<StepControl[]>(() => [
   { icon: 'i-lucide-skip-back', label: t('player.previous'), run: () => jumpTo(Math.max(0, stepIndex.value - 1)), disabled: stepIndex.value === 0 },
   { icon: 'i-lucide-rotate-ccw', label: t('player.restartStep'), run: () => jumpTo(stepIndex.value) },
@@ -228,35 +243,34 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative isolate flex min-h-svh flex-col bg-default pt-safe px-safe pb-safe">
+  <div class="relative isolate flex h-dvh flex-col overflow-hidden overscroll-none bg-default pt-safe px-safe">
+    <!-- A gradient tinted by the phase; only its opacity ever changes. -->
     <div
-      class="absolute inset-x-0 top-0 -z-10 h-80 blur-3xl transition-colors duration-500"
-      :class="TONE_CLASSES[tone]"
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 -z-10 h-80 bg-linear-to-b to-transparent transition-opacity duration-300 ease-linear motion-reduce:transition-none"
+      :class="[TONE_CLASSES[tone], phase === 'paused' ? 'opacity-5' : 'opacity-15']"
     />
 
-    <header class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
-      <div class="min-w-0">
-        <p class="truncate text-sm text-muted">
-          {{ workout.name }}
-        </p>
-        <p class="font-medium text-highlighted">
-          {{ roundLabel }}
-        </p>
-      </div>
+    <header class="flex h-16 shrink-0 items-center justify-between gap-4 px-4 sm:px-6">
+      <p class="truncate text-sm text-muted">
+        {{ workout.name }}
+      </p>
       <UButton
         v-if="phase !== 'finished'"
         color="neutral"
         variant="ghost"
         icon="i-lucide-x"
         :label="$t('player.stop')"
+        class="shrink-0 min-h-11"
         :disabled="!isActive"
         @click="isStopConfirmOpen = true"
       />
     </header>
 
-    <main class="flex flex-1 flex-col items-center justify-center gap-8 px-4 pb-8">
+    <main class="flex min-h-0 flex-1 flex-col items-center px-4 landscape:flex-row landscape:justify-center landscape:gap-12">
       <WorkoutSummary
         v-if="summary"
+        class="my-auto w-full max-w-sm pb-safe"
         :workout-name="workout.name"
         :completed-rounds="summary.completedRounds"
         :total-rounds="workout.rounds"
@@ -266,71 +280,85 @@ onBeforeUnmount(() => {
 
       <template v-else>
         <WorkoutTimer
+          class="my-auto landscape:my-0"
           :title="title"
-          :subtitle="subtitle"
-          :remaining-seconds="remainingSeconds"
+          :remaining-ms="clockMs"
           :total-seconds="isTimed ? stepSeconds : null"
           :reps-target="isTimed ? undefined : repsTarget"
           :tone="tone"
-        />
-
-        <div
-          v-if="phase === 'ready'"
-          class="flex w-full flex-col items-center gap-2 sm:w-auto"
         >
-          <UButton
-            size="xl"
-            icon="i-lucide-play"
-            :label="isResuming ? $t('player.resume') : $t('player.start')"
-            class="w-full sm:w-auto sm:min-w-64"
-            @click="start"
+          <WorkoutTimeline
+            :steps="steps"
+            :step-index="stepIndex"
+            :remaining-ms="clockMs"
+            :sweep-ms="sweepMs"
+            :round-label="roundLabel"
+            :up-next="upNext"
           />
-          <UButton
-            v-if="isResuming"
-            color="neutral"
-            variant="link"
-            :label="$t('player.startOver')"
-            @click="restart"
-          />
-        </div>
+        </WorkoutTimer>
 
-        <div
-          v-else-if="isActive"
-          class="flex w-full flex-col gap-2 sm:w-auto"
-        >
-          <UButton
-            v-if="isTimed"
-            size="xl"
-            color="neutral"
-            variant="outline"
-            class="w-full sm:w-auto sm:min-w-64"
-            :icon="phase === 'paused' ? 'i-lucide-play' : 'i-lucide-pause'"
-            :label="phase === 'paused' ? $t('player.resume') : $t('player.pause')"
-            @click="togglePause"
-          />
-          <UButton
-            v-else
-            size="xl"
-            icon="i-lucide-check"
-            :label="$t('player.done')"
-            class="w-full sm:w-auto sm:min-w-64"
-            @click="advance"
-          />
-
-          <div class="flex w-full gap-2">
+        <div class="mt-auto w-full max-w-sm pb-safe landscape:my-auto landscape:w-auto landscape:min-w-64 landscape:max-w-none landscape:shrink-0 landscape:pb-0">
+          <div
+            v-if="phase === 'ready'"
+            class="flex flex-col items-center gap-2 pb-6 landscape:pb-0"
+          >
             <UButton
-              v-for="{ icon, label, run, disabled } in stepControls"
-              :key="icon"
+              size="xl"
+              icon="i-lucide-play"
               block
-              color="neutral"
-              variant="ghost"
-              :icon="icon"
-              :label="label"
-              :disabled="disabled"
-              :ui="STEP_CONTROL_UI"
-              class="min-w-0 flex-1 sm:min-w-28"
-              @click="run"
+              :label="isResuming ? $t('player.resume') : $t('player.start')"
+              class="min-h-12"
+              @click="start"
             />
+            <UButton
+              v-if="isResuming"
+              color="neutral"
+              variant="link"
+              :label="$t('player.startOver')"
+              class="min-h-11"
+              @click="restart"
+            />
+          </div>
+
+          <div
+            v-else-if="isActive"
+            class="flex flex-col gap-2 pb-6 landscape:pb-0"
+          >
+            <UButton
+              v-if="isTimed"
+              size="xl"
+              color="neutral"
+              variant="outline"
+              block
+              class="min-h-12"
+              :icon="phase === 'paused' ? 'i-lucide-play' : 'i-lucide-pause'"
+              :label="phase === 'paused' ? $t('player.resume') : $t('player.pause')"
+              @click="togglePause"
+            />
+            <UButton
+              v-else
+              size="xl"
+              icon="i-lucide-check"
+              block
+              :label="$t('player.done')"
+              class="min-h-12"
+              @click="advance"
+            />
+
+            <div class="flex w-full gap-2">
+              <UButton
+                v-for="{ icon, label, run, disabled } in stepControls"
+                :key="icon"
+                color="neutral"
+                variant="ghost"
+                :icon="icon"
+                :label="label"
+                :disabled="disabled"
+                :ui="STEP_CONTROL_UI"
+                class="min-h-11 min-w-0 flex-1 justify-center landscape:flex-none"
+                @click="run"
+              />
+            </div>
           </div>
         </div>
       </template>
@@ -339,6 +367,7 @@ onBeforeUnmount(() => {
     <UModal
       v-model:open="isStopConfirmOpen"
       :title="$t('player.stopTitle')"
+      :ui="{ content: 'shadow-none' }"
     >
       <template #body>
         <p class="text-muted">

@@ -1,0 +1,70 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+import { MIX_NAME, REPS_NAME, routineId } from './support/account'
+import { expectAccessible, expectMinTarget } from './support/a11y'
+import { test, visit } from './support/fixtures'
+
+const clock = (page: Page): Locator => page.locator('[data-slot=value]')
+const control = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true })
+
+test('runs, pauses, resumes and stops behind a confirmation', async ({ page, request }) => {
+  await visit(page, `/run/${await routineId(request, MIX_NAME)}`)
+  await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveText('0:10')
+  await expect(control(page, 'Start')).toBeVisible()
+  await expect(control(page, 'Stop')).toBeDisabled()
+  await expectAccessible(page)
+
+  await control(page, 'Start').click()
+  await expect(page.getByRole('timer')).toHaveText(/^0:0[0-8]$/)
+  await expect(control(page, 'Stop')).toBeEnabled()
+
+  await expectMinTarget(control(page, 'Pause'), 48)
+  for (const name of ['Previous', 'Restart', 'Skip']) await expectMinTarget(control(page, name), 44)
+  await expectAccessible(page)
+
+  await control(page, 'Pause').click()
+  await expect(control(page, 'Resume')).toBeVisible()
+  const frozen = await clock(page).textContent()
+  await page.waitForTimeout(1_300)
+  await expect(clock(page)).toHaveText(frozen ?? '')
+  await expectAccessible(page)
+
+  await control(page, 'Skip').click()
+  await expect(page.getByRole('heading', { name: 'Jumping jack' })).toBeVisible()
+
+  await control(page, 'Stop').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Stop this workout?')).toBeVisible()
+  await expectAccessible(page)
+  await control(page, 'Keep going').click()
+  await expect(dialog).toBeHidden()
+
+  await control(page, 'Stop').click()
+  await control(page, 'Stop workout').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Workout stopped' })).toBeVisible()
+  await expectAccessible(page)
+})
+
+test('offers Done on a reps step and shows the summary once the routine ends', async ({ page, request }) => {
+  await visit(page, `/run/${await routineId(request, REPS_NAME)}`)
+  await control(page, 'Start').click()
+  await control(page, 'Skip').click()
+  await expect(page.getByRole('heading', { name: 'Crunch' })).toBeVisible()
+  await expect(clock(page)).toHaveText('12')
+  await expect(control(page, 'Done')).toBeVisible()
+  await expect(control(page, 'Pause')).toHaveCount(0)
+  await expectAccessible(page)
+
+  await control(page, 'Done').click()
+  await expect(page.getByRole('heading', { name: 'Rest' })).toBeVisible()
+  await expectAccessible(page)
+  // The rest runs out by itself, as it would mid-workout.
+  await expect(page.getByRole('heading', { name: 'Plank shoulder tap' })).toBeVisible({ timeout: 15_000 })
+  // The player ignores a tap right after a step changes, as it would a double tap.
+  await page.waitForTimeout(350)
+
+  await control(page, 'Done').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Workout complete' })).toBeVisible()
+  await expect(page.getByText('1 / 1')).toBeVisible()
+  await expectAccessible(page)
+})

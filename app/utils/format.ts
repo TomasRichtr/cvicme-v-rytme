@@ -1,8 +1,9 @@
 // Returns the key itself when there is no translation for it, so plain-text messages pass through untouched.
 export type Translate = (key: string) => string
 
+// `m:ss` without a padded minute: four characters keep the clock at its 96 px size inside the ring.
 export const formatClock = (totalSeconds: number): string => {
-  const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0')
+  const minutes = Math.floor(totalSeconds / 60).toString()
   const seconds = (totalSeconds % 60).toString().padStart(2, '0')
   return `${minutes}:${seconds}`
 }
