@@ -11,7 +11,7 @@ and keep every session in your history.
 - Nitro server routes, [Drizzle ORM](https://orm.drizzle.team) + PostgreSQL
 - [better-auth](https://better-auth.com) — email & password, optional Google sign-in
 - PWA via [@vite-pwa/nuxt](https://vite-pwa.dev.nuxtjs.org)
-- Vitest for the workout timeline logic, Playwright for end-to-end tests
+- Vitest for the workout timeline and the Coach's rules, Playwright for end-to-end tests
 - Design tokens, typography and component rules in [`DESIGN.md`](DESIGN.md)
 
 ## Setup
@@ -36,6 +36,7 @@ and keep every session in your history.
 | `test` | Vitest |
 | `test:e2e` | Playwright end-to-end tests against the running app (see below) |
 | `smoke:tags` | Checks the tags API against the running app with the test account (see below) |
+| `smoke:coach` | Sends one real Coach request through the running app with a throwaway account: one model call, to confirm the endpoint and the model after a configuration change |
 
 ## Development
 
@@ -55,6 +56,17 @@ Besides the catalogue and one-off names, an account can keep its own exercises (
 
 A routine can carry up to five tags: free-form names that are unique per account regardless of case, so "Legs" and "legs" are one tag and the first spelling is kept. In the routine builder the "Tags" field takes a name on Enter and offers the account's other tags as one-tap chips. On the list every card shows its tags as badges, and a row of chips above the grid narrows the list to one tag; the chosen tag lives in the URL (`/?tag=legs`), so a reload or a bookmark keeps it. There is no tag management: saving a routine creates the tags it names and links them, and a tag that no routine uses any more is deleted at once. The API enforces the limits (constants in `shared/workout/schema.ts`): five tags per routine, and per account 10 on the free plan and 50 on Pro.
 
+## Coach
+
+The Coach button on the workout list opens `/coach`: a short form (goal, level, days per week, session length, equipment, limitation categories, and whether to create one routine or a program of up to three) that returns routines ready to save. The form has checkboxes and choices only; nothing typed by a user is sent to the model. The model may use only the catalogue keys it was offered (nothing that needs equipment to someone without any) and the account's saved exercise names, each in its listed mode, and a free account gets at most 3 exercises and 3 rounds per routine. An answer that breaks a rule is handed back once with what is wrong; a second failure answers `502`. Routine names, tags and a short note come in the user's language (the `i18n_locale` cookie, else `Accept-Language`); keys are never translated. Each routine is shown as a card with "Save routine"; a program also has "Save all", and saving lands on the list narrowed to the program's shared tag. Without a model connection the page says so and offers the builder instead.
+
+- **Provider.** Any OpenAI-compatible endpoint, called through [AI SDK](https://ai-sdk.dev) (`ai`, `@ai-sdk/openai-compatible`) with strict JSON output. Switching provider or model is configuration only (`shared/coach/plan.ts` turns the same Zod schema into the JSON schema the model must follow).
+- **Weekly cap.** Free accounts get 3 plans in 7 days (`FREE_COACH_PROMPTS_PER_WEEK` in `shared/coach/schema.ts`); Pro has no limit. Every delivered plan is a row in `coach_prompt`. The count is checked before the model runs, under the account's row lock, and the row is only kept when a plan was delivered, so a failed call costs nothing and parallel requests cannot overshoot. A free account without a routine slot is refused before the model runs (`403 workouts_limit`), and a plan never holds more routines than the account can still save.
+- **Knowledge base.** Markdown files in `server/assets/coach/knowledge/`, read on every request through Nitro's server assets (`useStorage('assets:server')`): an edit applies to the next request in development and ships with the build. The first line of a file is `<!-- applies: goal=…, level=… | source: … | updated: … -->`; a file is sent when every dimension it names holds one of its values (`goal`, `level`, `equipment`, `scope`, `limitation`; `*` stands for any), and a file without the header is always sent. The prompt is ordered rules → notes → offered catalogue → saved exercises → limits and form answers, so the part every request shares comes first. The sources are named in each header; keep the claims conservative and update the `updated` date when editing.
+- **API.** `GET /api/coach/status` answers `{ "enabled": boolean, "remaining": number | null }` (`null` on Pro). `POST /api/coach/plan` takes the form and answers `{ "routines": […], "note": "…" }`, where each routine is what `POST /api/workouts` takes; errors are `400` (invalid form), `403 workouts_limit` (no routine slot left), `403 coach_limit` (the free week is used up) and `502 coach_unavailable` (no valid answer after two attempts; `503` when no model is configured).
+- **Tests.** The end-to-end specs never call a real model: `e2e/coach.spec.ts` answers both Coach routes itself, and the weekly-cap spec sends the header `x-coach-mock: 1`, which only the dev server honours (a production build compiles the branch away), to get a deterministic fake that passes through the same validation, quota and cap. `npm run smoke:coach` is the one real request: after changing the endpoint or the model, run it to see a plan arrive and how long it takes.
+- **OpenAI in the European Union.** `eu.api.openai.com` answers `401 "This endpoint is only accessible by projects with geography restrictions enabled"` until the project of the key has its data residency set to the European Union (project settings, Data controls). A key of any other project must use the global endpoint.
+
 ## End-to-end tests
 
 Playwright drives the real app in Chromium at three viewports (phone 390×844, tablet 768×1024, desktop 1280×800) in light and dark, and runs axe on every state it visits (`wcag2a`, `wcag2aa`, `wcag21aa`, zero violations allowed).
@@ -62,7 +74,7 @@ Playwright drives the real app in Chromium at three viewports (phone 390×844, t
 1. `npx playwright install chromium` — once per machine.
 2. `npm run test:e2e`. It starts `npm run dev` itself and reuses a dev server that is already running; set `E2E_BASE_URL` to test another instance (the default is the dev URL from Setup).
 
-The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session in `e2e/.auth/user.json`, which the six viewport projects reuse; the folder is ignored by git. The account is throwaway — a random address on the reserved `example.invalid` domain — and is seeded with two routines ("Interval mix", "Reps only") and one history entry. Specs add and remove their own data, and the player specs leave finished sessions in that account's history, so run them against a database you do not mind filling with test data. Tests run in parallel, including those of one file, so the builder specs take a lock in `test-results/` for the free plan's single spare routine.
+The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session in `e2e/.auth/user.json`, which the six viewport projects reuse; the folder is ignored by git. The account is throwaway — a random address on the reserved `example.invalid` domain — and is seeded with two routines ("Interval mix", "Reps only") and one history entry. Specs add and remove their own data, and the player specs leave finished sessions in that account's history, so run them against a database you do not mind filling with test data. Tests run in parallel, including those of one file, so the builder specs take a lock in `test-results/` for the free plan's single spare routine. The Coach specs never call a real model (see [Coach](#coach)); the one that checks the weekly cap signs up a fresh account in a single project, which counts towards the sign-up limit of 5 per 10 minutes.
 
 `npm run smoke:tags` checks the tags API against the running app with the same account and leaves it as it was found; it signs up one throwaway account for the check that an account cannot reach another account's tags.
 
@@ -75,6 +87,10 @@ The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session 
 | `BETTER_AUTH_URL` | yes | Public URL of the app (`http://localhost:3000` locally). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | When both are set, "Continue with Google" shows on the sign-in page. |
 | `PRO_ACCOUNT_EMAILS` | no | Comma-separated e-mail addresses that get Pro without paying (case-insensitive). |
+| `COACH_API_KEY` | for the Coach | Key of an OpenAI-compatible endpoint. With `COACH_MODEL` set, the Coach page shows its form; without either it says the Coach is not set up. |
+| `COACH_BASE_URL` | no | The endpoint, default `https://api.openai.com/v1`. For the European Union set `https://eu.api.openai.com/v1`. |
+| `COACH_MODEL` | for the Coach | Model id at that endpoint, for example a small fast model such as `gpt-5-mini`. |
+| `COACH_REASONING_EFFORT` | no | `none`, `minimal`, `low`, `medium` or `high`: caps the thinking of a reasoning model so a plan arrives in seconds. Leave it empty for a model that rejects the parameter. |
 
 ## Deploy
 

@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext } from '@playwright/test'
+import { expect, request, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import type { CustomExercise, Workout, WorkoutPlanInput } from '../../shared/workout/types'
 
@@ -39,6 +39,17 @@ const SEEDS: WorkoutPlanInput[] = [
 const isSignedIn = async (api: APIRequestContext): Promise<boolean> => {
   const me = (await (await api.get('/api/me')).json()) as { user: unknown }
   return me.user !== null
+}
+
+// A throwaway free account with its own routine slots and weekly Coach prompts. Every call signs up once more, so a
+// spec that uses it runs in one project only (sign-ups are limited to five in ten minutes per address).
+export const freshAccount = async (baseURL: string | undefined): Promise<Awaited<ReturnType<APIRequestContext['storageState']>>> => {
+  if (!baseURL) throw new Error('baseURL is not configured')
+  const api = await request.newContext({ baseURL })
+  await signUp(api, baseURL)
+  const state = await api.storageState()
+  await api.dispose()
+  return state
 }
 
 // Signing up starts the session itself, so the 5-sign-ins-a-minute limit is never touched.

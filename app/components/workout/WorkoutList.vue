@@ -84,6 +84,15 @@ const removeWorkout = async (): Promise<void> => {
           class="w-full md:w-auto"
           :disabled="isWorkoutLimitReached"
         />
+        <!-- "New workout" stays the one solid action of the screen; the Coach is the prominent outline beside it. -->
+        <UButton
+          to="/coach"
+          icon="i-lucide-sparkles"
+          color="primary"
+          variant="outline"
+          :label="$t('coach.title')"
+          class="w-full md:w-auto"
+        />
       </template>
     </AppPageHeader>
 

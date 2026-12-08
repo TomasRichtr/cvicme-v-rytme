@@ -148,6 +148,40 @@
     "priceNote": "Jednorázová platba, Pro zůstane váš navždy.",
     "comingSoon": "Již brzy"
   },
+  "coach": {
+    "title": "Trenér",
+    "intro": "Odpovězte na pár otázek a dostanete trénink nebo malý program sestavený z cviků v aplikaci. Co se vám líbí, si uložte.",
+    "notConfiguredTitle": "Trenér zatím není nastavený",
+    "notConfiguredDescription": "Tato aplikace nemá pro Trenéra připojený žádný model. Trénink si ale můžete sestavit sami.",
+    "remaining": "Bezplatný plán: na tento týden vám zbývá {count} plán od Trenéra. | Bezplatný plán: na tento týden vám zbývají {count} plány od Trenéra. | Bezplatný plán: na tento týden vám zbývají {count} plány od Trenéra. | Bezplatný plán: na tento týden vám zbývá {count} plánů od Trenéra.",
+    "remainingNone": "Bezplatný plán: všechny plány od Trenéra na tento týden jsou vyčerpané.",
+    "create": "Vytvořit můj plán",
+    "creatingTitle": "Tvoříme vám plán…",
+    "creatingDescription": "Trenér na něj obvykle potřebuje 10 až 25 sekund.",
+    "ready": "Váš plán je připravený.",
+    "generateFailed": "Trenérovi se plán vytvořit nepodařilo",
+    "saveRoutine": "Uložit trénink",
+    "saveAll": "Uložit vše",
+    "saved": "Uloženo",
+    "savedToast": "{count} trénink byl uložen. | {count} tréninky byly uloženy. | {count} tréninky byly uloženy. | {count} tréninků bylo uloženo.",
+    "newPlan": "Nový plán",
+    "disclaimer": "Návrhy od Trenéra jsou obecné tipy ke cvičení, ne lékařské doporučení. Cvičte podle svých sil a při bolesti přestaňte.",
+    "form": {
+      "goalLabel": "Cíl",
+      "levelLabel": "Úroveň",
+      "daysLabel": "Dny v týdnu",
+      "minutesLabel": "Délka tréninku",
+      "equipmentLabel": "Vybavení",
+      "limitationsLabel": "Zdravotní omezení",
+      "limitationsHint": "Zaškrtněte, co platí pro vás.",
+      "scopeLabel": "Co vám má Trenér sestavit?",
+      "goals": { "build-muscle": "Budovat svaly", "lose-fat": "Zbavit se tuku", "endurance": "Vytrvalost", "strength": "Síla", "mobility": "Pohyblivost" },
+      "levels": { "beginner": "Začátečník", "intermediate": "Středně pokročilý", "advanced": "Pokročilý" },
+      "equipment": { "none": "Bez vybavení", "basic": "Tyč, gumičky nebo činky", "gym": "Posilovna" },
+      "limitations": { "knee": "Koleno", "lower-back": "Dolní část zad", "shoulder": "Rameno", "wrist": "Zápěstí", "ankle": "Kotník", "none": "Žádné" },
+      "scopes": { "routine": "Jeden trénink", "plan": "Program o 1–3 trénincích" }
+    }
+  },
   "errors": {
     "emailInvalid": "Zadejte platnou e-mailovou adresu",
     "passwordTooShort": "Heslo je příliš krátké",
@@ -186,7 +220,9 @@
       "custom_exercise_exists": "Tento cvik už máte uložený.",
       "custom_exercise_limit": "Můžete uložit maximálně 50 vlastních cviků.",
       "tags_limit": "Bezplatný plán: maximální počet štítků je 10.",
-      "tags_limit_pro": "Můžete použít maximálně 50 štítků."
+      "tags_limit_pro": "Můžete použít maximálně 50 štítků.",
+      "coach_limit": "Bezplatný plán: maximálně 3 plány od Trenéra týdně.",
+      "coach_unavailable": "Trenér teď není dostupný. Zkuste to prosím znovu."
     }
   },
   "exercises": {

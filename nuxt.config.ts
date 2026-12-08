@@ -26,7 +26,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    public: { isGoogleAuthEnabled: Boolean(process.env.GOOGLE_CLIENT_ID) && Boolean(process.env.GOOGLE_CLIENT_SECRET) }
+    // The Coach talks to any OpenAI-compatible endpoint: switching provider is configuration only.
+    coach: { apiKey: process.env.COACH_API_KEY ?? '', baseUrl: process.env.COACH_BASE_URL ?? 'https://api.openai.com/v1', model: process.env.COACH_MODEL ?? '', reasoningEffort: process.env.COACH_REASONING_EFFORT ?? '' },
+    public: { isGoogleAuthEnabled: Boolean(process.env.GOOGLE_CLIENT_ID) && Boolean(process.env.GOOGLE_CLIENT_SECRET), coachEnabled: Boolean(process.env.COACH_API_KEY && process.env.COACH_MODEL) }
   },
 
   routeRules: {

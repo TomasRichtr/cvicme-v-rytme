@@ -49,6 +49,7 @@ Confirmed in code and README:
 - Player: a 10 s "Get ready" phase, countdown with beeps in the last 5 seconds, spoken cues, wake lock, Pause/Resume, Done for rep steps, Previous, Restart, Skip, and Stop with a confirmation.
 - History of finished and stopped sessions.
 - Limits enforced by the API and mirrored in the UI: free plan 3 workouts, 3 exercises and 3 rounds; Pro unlimited; at most 50 saved exercises per account.
+- Coach: a free account gets 3 generated plans in 7 days, Pro has no limit; the limits of the free plan (3 exercises, 3 rounds, the routine slots left) also bound what a plan may hold.
 - Accounts: e-mail with password; optional Google sign-in when configured.
 
 Constraints any design must respect:
@@ -60,6 +61,10 @@ Constraints any design must respect:
 - Security headers and CSP allow self-hosted assets only.
 - Free-tier limits, the audio and voice-cue code and the timeline logic are fixed.
 - Not built yet: payments, password reset, e-mail verification.
+
+## Coach
+
+An optional assistant for people who would rather not build a routine themselves. On the workout list, the Coach button opens a short form — goal, level, days per week, session length, equipment, limitation categories (checkboxes only, no free text) and one routine or a program of up to three — and returns routines built only from the app's catalogue and the account's saved exercises, shown as cards to save one by one or together. It needs a model connection; without one the page says so and points to the builder. Free accounts get three plans a week, Pro has no limit. Its suggestions are general exercise ideas, not medical advice. *(inferred from the owner's brief; see the README section "Coach")*
 
 Open decisions (not decided by this document):
 

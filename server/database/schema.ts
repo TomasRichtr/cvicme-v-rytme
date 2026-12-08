@@ -117,6 +117,17 @@ export const workoutTag = pgTable(
   table => [primaryKey({ columns: [table.workoutId, table.tagId] }), index('workout_tag_tag_id_idx').on(table.tagId)]
 )
 
+// One row per Coach plan an account was given; the weekly cap of the free plan counts them (`shared/coach/schema.ts`).
+export const coachPrompt = pgTable(
+  'coach_prompt',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  table => [index('coach_prompt_user_id_created_at_idx').on(table.userId, table.createdAt)]
+)
+
 export const rateLimit = pgTable('rateLimit', {
   id: text('id').primaryKey(),
   key: text('key').notNull(),

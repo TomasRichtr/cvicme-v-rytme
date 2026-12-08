@@ -36,6 +36,13 @@
       "when": 1796740350238,
       "tag": "0004_salty_silver_sable",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796753382103,
+      "tag": "0005_unknown_diamondback",
+      "breakpoints": true
     }
   ]
 }
