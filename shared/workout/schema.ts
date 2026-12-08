@@ -13,6 +13,10 @@ export const FREE_MAX_ITEMS = 3
 export const FREE_MAX_WORKOUTS = 3
 export const MAX_CUSTOM_EXERCISE_NAME_LENGTH = 60
 export const MAX_CUSTOM_EXERCISES = 50
+export const MAX_TAG_LENGTH = 30
+export const MAX_TAGS_PER_WORKOUT = 5
+export const FREE_MAX_TAGS = 10
+export const MAX_TAGS = 50
 
 export const exerciseRefSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('catalog'), key: z.string().min(1, 'errors.pickExercise').max(60) }),
@@ -23,6 +27,13 @@ export const customExerciseSchema = z.strictObject({
   name: z.string().trim().min(1, 'errors.exerciseNameRequired').max(MAX_CUSTOM_EXERCISE_NAME_LENGTH, 'errors.customExerciseNameTooLong'),
   mode: z.enum(EXERCISE_MODES)
 })
+
+// One routine never carries two spellings of the same tag.
+const hasUniqueTags = (names: string[]): boolean => new Set(names.map(name => name.toLowerCase())).size === names.length
+
+export const tagNamesSchema = z.array(z.string().trim().min(1, 'errors.tagRequired').max(MAX_TAG_LENGTH, 'errors.tagTooLong'))
+  .max(MAX_TAGS_PER_WORKOUT, 'errors.maxTagsPerWorkout')
+  .refine(hasUniqueTags, 'errors.tagDuplicate')
 
 const workoutItemSchema = z.strictObject({
   exercise: exerciseRefSchema,
@@ -39,7 +50,8 @@ const workoutPlanSchemaFor = (limits: PlanLimits, tooLarge?: { rounds: string, i
   name: z.string().trim().min(1, 'errors.workoutNameRequired').max(MAX_NAME_LENGTH),
   rounds: z.number().int().min(1).max(limits.maxRounds, tooLarge?.rounds),
   roundBreakSeconds: z.number().int().min(0).max(MAX_SECONDS),
-  items: z.array(workoutItemSchema).min(1, 'errors.exerciseRequired').max(limits.maxItems, tooLarge?.items)
+  items: z.array(workoutItemSchema).min(1, 'errors.exerciseRequired').max(limits.maxItems, tooLarge?.items),
+  tags: tagNamesSchema.default(() => [])
 })
 
 export const workoutPlanSchema = workoutPlanSchemaFor({ maxRounds: MAX_ROUNDS, maxItems: MAX_ITEMS })

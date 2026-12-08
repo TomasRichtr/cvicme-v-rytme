@@ -19,8 +19,14 @@ export type WorkoutPlan = Readonly<{
   items: readonly WorkoutItem[]
 }>
 
+export type WorkoutTag = Readonly<{ id: string, name: string }>
+
+// A routine names its tags; the account's tags answer with their id.
+export type WorkoutPlanInput = WorkoutPlan & Readonly<{ tags: readonly string[] }>
+
 export type Workout = WorkoutPlan & Readonly<{
   id: string
   createdAt: string
   updatedAt: string
+  tags: readonly WorkoutTag[]
 }>

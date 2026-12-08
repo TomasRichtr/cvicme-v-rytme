@@ -35,6 +35,7 @@ and keep every session in your history.
 | `typecheck` | `nuxt typecheck` |
 | `test` | Vitest |
 | `test:e2e` | Playwright end-to-end tests against the running app (see below) |
+| `smoke:tags` | Checks the tags API against the running app with the test account (see below) |
 
 ## Development
 
@@ -50,6 +51,10 @@ New accounts start on the free plan: at most 3 saved workouts with 3 exercises a
 
 Besides the catalogue and one-off names, an account can keep its own exercises (a name plus a default mode, at most 50 per account, unique by name) in the `custom_exercise` table, managed through `/api/custom-exercises`. In the routine builder they form the "My exercises" group at the top of the exercise dropdown, marked with a user icon; a name typed into the one-off field can be saved with the star button next to it, and the "My exercises" disclosure next to the heading (in the side panel from 1024 px) lists them for deleting. A routine stores only the name (`exercise: { type: 'custom', name }`), so deleting a saved exercise never changes routines that already use it.
 
+## Tags
+
+A routine can carry up to five tags: free-form names that are unique per account regardless of case, so "Legs" and "legs" are one tag and the first spelling is kept. In the routine builder the "Tags" field takes a name on Enter and offers the account's other tags as one-tap chips. On the list every card shows its tags as badges, and a row of chips above the grid narrows the list to one tag; the chosen tag lives in the URL (`/?tag=legs`), so a reload or a bookmark keeps it. There is no tag management: saving a routine creates the tags it names and links them, and a tag that no routine uses any more is deleted at once. The API enforces the limits (constants in `shared/workout/schema.ts`): five tags per routine, and per account 10 on the free plan and 50 on Pro.
+
 ## End-to-end tests
 
 Playwright drives the real app in Chromium at three viewports (phone 390×844, tablet 768×1024, desktop 1280×800) in light and dark, and runs axe on every state it visits (`wcag2a`, `wcag2aa`, `wcag21aa`, zero violations allowed).
@@ -58,6 +63,8 @@ Playwright drives the real app in Chromium at three viewports (phone 390×844, t
 2. `npm run test:e2e`. It starts `npm run dev` itself and reuses a dev server that is already running; set `E2E_BASE_URL` to test another instance (the default is the dev URL from Setup).
 
 The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session in `e2e/.auth/user.json`, which the six viewport projects reuse; the folder is ignored by git. The account is throwaway — a random address on the reserved `example.invalid` domain — and is seeded with two routines ("Interval mix", "Reps only") and one history entry. Specs add and remove their own data, and the player specs leave finished sessions in that account's history, so run them against a database you do not mind filling with test data. Tests run in parallel, including those of one file, so the builder specs take a lock in `test-results/` for the free plan's single spare routine.
+
+`npm run smoke:tags` checks the tags API against the running app with the same account and leaves it as it was found; it signs up one throwaway account for the check that an account cannot reach another account's tags.
 
 ## Environment variables
 

@@ -1,16 +1,11 @@
 import { expect, type Locator, type Page } from '@playwright/test'
+import { MIX_NAME, routineId } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
 import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
+import { expectAboveTabBar, expectNoHorizontalOverflow, expectTabBarCovered, HOME_INDICATOR_INSET, PHONE_WIDTHS, simulateHomeIndicator, tabBar } from './support/phone'
 
-// The narrowest phones in use, the project's own 390 px included.
-const PHONE_WIDTHS = [360, 375, 390]
 const PAGES = ['/', '/history', '/workouts/new', '/upgrade', '/login']
-
-const expectNoHorizontalOverflow = async (page: Page): Promise<void> => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow, 'horizontal overflow').toBeLessThanOrEqual(0)
-}
 
 const expectInsideViewport = async (page: Page, element: Locator): Promise<void> => {
   const viewport = page.viewportSize()
@@ -45,6 +40,58 @@ test.describe('phones', () => {
         await expectNoHorizontalOverflow(page)
       }
     }
+  })
+
+  test('keeps the last control of every page above the tab bar, home indicator included', async ({ page, request }) => {
+    // One load per page: the three widths only resize the viewport.
+    test.slow()
+    await simulateHomeIndicator(page)
+    const save = (page: Page): Locator => page.getByRole('button', { name: 'Save workout' })
+    const pages: [string, (page: Page) => Locator][] = [
+      ['/', page => page.getByRole('link', { name: 'Start', exact: true }).last()],
+      ['/history', page => page.locator('main li').last()],
+      ['/workouts/new', save],
+      [`/workouts/${await routineId(request, MIX_NAME)}/edit`, save],
+      ['/upgrade', page => page.getByRole('link', { name: 'Back to workouts' })]
+    ]
+    for (const [path, lastControl] of pages) {
+      await visit(page, path)
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 844 })
+        expect((await tabBar(page).boundingBox())?.height, `${path} at ${width}: the bar is as tall as its items, line and inset`).toBe(48 + 1 + HOME_INDICATOR_INSET)
+        // Halfway down a scrolling page, the editor's Save footer stays pinned right above the bar.
+        if (path.startsWith('/workouts')) {
+          await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - window.innerHeight) / 2))
+          const [footer, bar] = await Promise.all([page.locator('form .sticky').boundingBox(), tabBar(page).boundingBox()])
+          expect(footer && bar && Math.abs(footer.y + footer.height - bar.y) <= 1, `${path} at ${width}: the Save footer sits right on the bar`).toBe(true)
+        }
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+        await expectAboveTabBar(lastControl(page), `${path} at ${width}`)
+      }
+    }
+  })
+
+  test('keeps the exercise sheet and dialogs above the tab bar', async ({ page }) => {
+    await simulateHomeIndicator(page)
+    await visit(page, '/workouts/new')
+    await page.getByLabel('Exercise', { exact: true }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toBeVisible()
+    // The sheet covers the bar, and scrolled to its end its last row clears the home indicator.
+    await expectTabBarCovered(page)
+    const last = sheet.getByRole('button').last()
+    await last.scrollIntoViewIfNeeded()
+    const box = await last.boundingBox()
+    const viewport = page.viewportSize()
+    expect(box && viewport && box.y + box.height <= viewport.height - HOME_INDICATOR_INSET, 'the sheet\'s last row ends above the home indicator').toBe(true)
+
+    await visit(page, '/')
+    await page.getByLabel('Delete workout', { exact: true }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('heading', { name: 'Delete this workout?' })).toBeVisible()
+    await expectTabBarCovered(page)
+    await expectAboveTabBar(dialog.getByRole('button').last(), 'dialog buttons')
+    await expectAccessible(page)
   })
 
   test('carries nothing but the brand and the account in the top bar', async ({ page }) => {

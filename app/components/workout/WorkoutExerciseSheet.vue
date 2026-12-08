@@ -49,7 +49,7 @@ const pick = (item: ExerciseOption): void => {
     side="bottom"
     :title="title"
     :transition="isReducedMotion !== 'reduce'"
-    :ui="{ content: 'h-dvh border-t border-default', body: 'p-0' }"
+    :ui="{ content: 'h-dvh border-t border-default', body: 'px-0 pt-0 pb-safe' }"
     @update:open="emit('update:open', $event)"
   >
     <UButton

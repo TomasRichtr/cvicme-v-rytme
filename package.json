@@ -19,6 +19,7 @@
     "typecheck": "nuxt typecheck && tsc --noEmit -p e2e/tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "smoke:tags": "node e2e/smoke-tags.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

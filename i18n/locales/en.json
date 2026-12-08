@@ -48,13 +48,18 @@
     "rounds": "{count} round | {count} rounds",
     "exercises": "{count} exercise | {count} exercises",
     "roundBreak": "{duration} round break",
-    "rest": "rest {duration}"
+    "rest": "rest {duration}",
+    "filter": { "label": "Filter by tag", "all": "All", "emptyTitle": "No workouts with this tag", "showAll": "Show all workouts" }
   },
   "builder": {
     "nameLabel": "Name",
     "namePlaceholder": "Morning routine",
     "roundsLabel": "Rounds",
     "roundBreakLabel": "Break between rounds (s)",
+    "tagsLabel": "Tags",
+    "tagsPlaceholder": "Add a tag and press Enter",
+    "tagsExisting": "Your tags",
+    "addTag": "Add tag {name}",
     "exercisesTitle": "Exercises",
     "repeats": "Repeats × {count}",
     "exerciseHeading": "Exercise {index}",
@@ -132,7 +137,8 @@
   "limits": {
     "workouts": "Free plan: at most {count} saved workouts.",
     "rounds": "Free plan: at most {count} rounds per workout.",
-    "items": "Free plan: at most {count} exercises per workout."
+    "items": "Free plan: at most {count} exercises per workout.",
+    "tags": "Free plan: at most {count} tags."
   },
   "upgrade": {
     "title": "Upgrade to Pro",
@@ -155,6 +161,10 @@
     "pickExercise": "Pick an exercise",
     "exerciseNameRequired": "Enter the exercise name",
     "customExerciseNameTooLong": "The exercise name can have at most 60 characters.",
+    "tagRequired": "Enter a tag",
+    "tagTooLong": "A tag can have at most 30 characters.",
+    "maxTagsPerWorkout": "A workout can have at most 5 tags.",
+    "tagDuplicate": "This tag is already on the workout.",
     "freeMaxRounds": "Free plan: at most 3 rounds per workout.",
     "freeMaxItems": "Free plan: at most 3 exercises per workout.",
     "generic": "Something went wrong. Please try again.",
@@ -174,7 +184,9 @@
       "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
       "workouts_limit": "Free plan: at most 3 saved workouts.",
       "custom_exercise_exists": "This exercise is already saved.",
-      "custom_exercise_limit": "You can save at most 50 own exercises."
+      "custom_exercise_limit": "You can save at most 50 own exercises.",
+      "tags_limit": "Free plan: at most 10 tags.",
+      "tags_limit_pro": "You can use at most 50 tags."
     }
   },
   "exercises": {

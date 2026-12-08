@@ -28,6 +28,13 @@ export default defineAppConfig({
         size: 'lg'
       }
     },
+    // A tag's remove button keeps a 44 px target without making the chip taller than its text.
+    inputTags: {
+      slots: { base: 'min-h-11', itemDelete: 'h-11 w-11 justify-center -my-3 -mx-2' },
+      defaultVariants: {
+        size: 'lg'
+      }
+    },
     selectMenu: {
       slots: { base: 'min-h-11', content: 'shadow-none', item: 'min-h-11' },
       defaultVariants: {

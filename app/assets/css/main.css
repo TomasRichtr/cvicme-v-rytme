@@ -109,17 +109,56 @@
   --ui-border: #27313B;
 }
 
+/*
+ * The device's insets. Custom properties so that one value serves every use, and a page can stand in for a device that has
+ * none (the end-to-end tests set `--safe-bottom` to an iPhone's).
+ */
+:root {
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-left: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-right);
+}
+
 /* Needs `viewport-fit=cover`; replaces `p*-*` on the same side, so never combine them. */
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
 }
 
 @utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
 }
 
 @utility px-safe {
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-inline: var(--safe-left) var(--safe-right);
+}
+
+/*
+ * The phone tab bar (`AppTabBar`): 48 px items, its 1 px top line and the home-indicator inset. One value sets the bar's own
+ * height and everything that has to clear it. From `md` the bar is not shown and the value is zero.
+ */
+:root {
+  --tab-bar-h: calc(3rem + 1px + var(--safe-bottom));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --tab-bar-h: 0px;
+  }
+}
+
+@utility h-tab-bar {
+  height: var(--tab-bar-h);
+}
+
+/* Reserves the bar at the end of a page. */
+@utility pb-tab-bar {
+  padding-bottom: var(--tab-bar-h);
+}
+
+/* Keeps what sticks to the bottom of a page just above the bar. */
+@utility bottom-tab-bar {
+  bottom: var(--tab-bar-h);
 }
 
 .page-enter-active,

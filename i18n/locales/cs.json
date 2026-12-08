@@ -48,13 +48,18 @@
     "rounds": "{count} kolo | {count} kola | {count} kola | {count} kol",
     "exercises": "{count} cvik | {count} cviky | {count} cviky | {count} cviků",
     "roundBreak": "pauza mezi koly {duration}",
-    "rest": "pauza {duration}"
+    "rest": "pauza {duration}",
+    "filter": { "label": "Filtrovat podle štítku", "all": "Vše", "emptyTitle": "Žádný trénink s tímto štítkem", "showAll": "Zobrazit všechny tréninky" }
   },
   "builder": {
     "nameLabel": "Název",
     "namePlaceholder": "Ranní cvičení",
     "roundsLabel": "Počet kol",
     "roundBreakLabel": "Pauza mezi koly (s)",
+    "tagsLabel": "Štítky",
+    "tagsPlaceholder": "Napište štítek a stiskněte Enter",
+    "tagsExisting": "Vaše štítky",
+    "addTag": "Přidat štítek {name}",
     "exercisesTitle": "Cviky",
     "repeats": "Opakuje se × {count}",
     "exerciseHeading": "Cvik {index}",
@@ -132,7 +137,8 @@
   "limits": {
     "workouts": "Bezplatný plán: maximální počet uložených tréninků je {count}.",
     "rounds": "Bezplatný plán: maximální počet kol na trénink je {count}.",
-    "items": "Bezplatný plán: maximální počet cviků v tréninku je {count}."
+    "items": "Bezplatný plán: maximální počet cviků v tréninku je {count}.",
+    "tags": "Bezplatný plán: maximální počet štítků je {count}."
   },
   "upgrade": {
     "title": "Přejít na Pro",
@@ -155,6 +161,10 @@
     "pickExercise": "Vyberte cvik",
     "exerciseNameRequired": "Zadejte název cviku",
     "customExerciseNameTooLong": "Název cviku může mít maximálně 60 znaků.",
+    "tagRequired": "Zadejte štítek",
+    "tagTooLong": "Štítek může mít maximálně 30 znaků.",
+    "maxTagsPerWorkout": "Trénink může mít maximálně 5 štítků.",
+    "tagDuplicate": "Tento štítek už trénink má.",
     "freeMaxRounds": "Bezplatný plán: maximální počet kol na trénink je 3.",
     "freeMaxItems": "Bezplatný plán: maximální počet cviků v tréninku je 3.",
     "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -174,7 +184,9 @@
       "TOO_MANY_REQUESTS": "Příliš mnoho požadavků. Zkuste to prosím později.",
       "workouts_limit": "Bezplatný plán: maximální počet uložených tréninků je 3.",
       "custom_exercise_exists": "Tento cvik už máte uložený.",
-      "custom_exercise_limit": "Můžete uložit maximálně 50 vlastních cviků."
+      "custom_exercise_limit": "Můžete uložit maximálně 50 vlastních cviků.",
+      "tags_limit": "Bezplatný plán: maximální počet štítků je 10.",
+      "tags_limit_pro": "Můžete použít maximálně 50 štítků."
     }
   },
   "exercises": {

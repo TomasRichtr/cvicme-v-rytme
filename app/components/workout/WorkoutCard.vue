@@ -40,6 +40,21 @@ const itemDetail = (item: WorkoutItem): string => {
           :label="formatDuration(estimateDurationSeconds(workout), t)"
         />
       </div>
+      <ul
+        v-if="workout.tags.length > 0"
+        class="flex flex-wrap gap-1"
+      >
+        <li
+          v-for="{ name } in workout.tags"
+          :key="name"
+        >
+          <UBadge
+            color="neutral"
+            variant="subtle"
+            :label="name"
+          />
+        </li>
+      </ul>
       <p class="text-sm text-muted">
         {{ meta }}
       </p>

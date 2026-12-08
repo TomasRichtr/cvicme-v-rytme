@@ -1,18 +1,23 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import type { CustomExercise, Workout, WorkoutPlan } from '../../shared/workout/types'
+import type { CustomExercise, Workout, WorkoutPlanInput } from '../../shared/workout/types'
 
 export const MIX_NAME = 'Interval mix'
 export const REPS_NAME = 'Reps only'
+// Each seed carries a tag, so the list always has badges and a filter to show.
+export const MIX_TAG = 'Full body'
+export const REPS_TAG = 'Core'
 
 // Saved through the builder and deleted again. The free plan allows a single routine besides the two seeds.
 export const BUILDER_NAME = 'E2E saved routine'
+export const TAGGED_NAME = 'E2E tagged routine'
 
-const SEEDS: WorkoutPlan[] = [
+const SEEDS: WorkoutPlanInput[] = [
   {
     name: MIX_NAME,
     rounds: 2,
     roundBreakSeconds: 15,
+    tags: [MIX_TAG],
     items: [
       { exercise: { type: 'catalog', key: 'jumping-jack' }, mode: 'time', durationSeconds: 20, restSeconds: 10 },
       { exercise: { type: 'catalog', key: 'push-up' }, mode: 'reps', targetReps: 10, restSeconds: 10 },
@@ -23,6 +28,7 @@ const SEEDS: WorkoutPlan[] = [
     name: REPS_NAME,
     rounds: 1,
     roundBreakSeconds: 0,
+    tags: [REPS_TAG],
     items: [
       { exercise: { type: 'catalog', key: 'crunch' }, mode: 'reps', targetReps: 12, restSeconds: 5 },
       { exercise: { type: 'catalog', key: 'plank-shoulder-tap' }, mode: 'reps', targetReps: 10, restSeconds: 0 }
@@ -59,11 +65,18 @@ export const removeSavedExercise = async (api: APIRequestContext, name: string):
   for (const { id } of exercises.filter(exercise => exercise.name === name)) await api.delete(`/api/custom-exercises/${id}`)
 }
 
+const sameTags = (linked: Workout['tags'], names: readonly string[]): boolean => linked.length === names.length && names.every(name => linked.some(tag => tag.name === name))
+
+// A seed that lost its tags to an interrupted run is put back as a whole.
 const seedWorkouts = async (api: APIRequestContext): Promise<void> => {
   const workouts = await listWorkouts(api)
   await removeRoutine(api, BUILDER_NAME)
-  for (const plan of SEEDS.filter(({ name }) => !workouts.some(workout => workout.name === name))) {
-    const response = await api.post('/api/workouts', { data: plan })
+  for (const { tags, ...plan } of SEEDS) {
+    const existing = workouts.find(workout => workout.name === plan.name)
+    if (existing && sameTags(existing.tags, tags)) continue
+    const response = existing
+      ? await api.put(`/api/workouts/${existing.id}`, { data: { ...plan, tags } })
+      : await api.post('/api/workouts', { data: { ...plan, tags } })
     expect(response.status(), await response.text()).toBe(200)
   }
 }

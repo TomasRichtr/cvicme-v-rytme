@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { BUILDER_NAME, removeRoutine, removeSavedExercise } from './support/account'
+import type { Workout } from '../shared/workout/types'
+import { BUILDER_NAME, MIX_TAG, removeRoutine, removeSavedExercise, REPS_TAG, TAGGED_NAME } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
 import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
@@ -9,14 +10,18 @@ import { withSpareRoutine } from './support/spareRoutine'
 const savedExerciseName = (): string => `E2E saved exercise ${test.info().project.name}`
 
 // Also frees the spare routine and the saved exercise when a run was killed. Tests of a file run in parallel, so the
-// lock keeps this cleanup from deleting the routine that "saves a routine" is saving at the same moment, and only the
-// test that created the saved exercise removes it.
+// lock keeps this cleanup from deleting a routine another test is saving at the same moment, and only the test that
+// created the saved exercise removes it. A routine lives on until the cleanup of its test, a moment after that test
+// released the lock, so each test takes back the slot from the other's routine before it saves.
 test.afterEach(async ({ request }) => {
-  await withSpareRoutine(() => removeRoutine(request, BUILDER_NAME))
+  await withSpareRoutine(async () => {
+    await removeRoutine(request, BUILDER_NAME)
+    await removeRoutine(request, TAGGED_NAME)
+  })
   if (test.info().title.includes('saved exercise')) await removeSavedExercise(request, savedExerciseName())
 })
 
-test('saves a routine', async ({ page }) => {
+test('saves a routine', async ({ page, request }) => {
   await visit(page, '/workouts/new')
   await expect(page.getByRole('heading', { level: 1, name: 'New workout' })).toBeVisible()
   // Icon-only row buttons centre their icon, the others icon and label.
@@ -26,6 +31,7 @@ test('saves a routine', async ({ page }) => {
   await expectAccessible(page)
 
   await withSpareRoutine(async () => {
+    await removeRoutine(request, TAGGED_NAME)
     await page.getByLabel('Name', { exact: true }).fill(BUILDER_NAME)
     // The save is held back a moment to see the button's busy state.
     await page.route('**/api/workouts', async (route) => {
@@ -37,6 +43,58 @@ test('saves a routine', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: BUILDER_NAME })).toBeVisible()
   })
   await expectAccessible(page)
+})
+
+test('tags a routine and shows the tags on the list', async ({ page, request }) => {
+  await visit(page, '/workouts/new')
+  const input = page.getByLabel('Tags', { exact: true })
+  // An accepted tag empties the field, a refused one keeps its text.
+  const typeTag = async (name: string): Promise<void> => {
+    await input.fill(name)
+    await input.press('Enter')
+  }
+  await typeTag('legs')
+  await expect(input).toHaveValue('')
+  await typeTag('Upper body')
+  await expect(input).toHaveValue('')
+  // The account's other tags are one tap away.
+  await page.getByRole('button', { name: `Add tag ${REPS_TAG}` }).click()
+  await expect(page.getByText(REPS_TAG, { exact: true })).toBeVisible()
+
+  // A sixth tag is refused: the text stays and the field says why.
+  await typeTag(MIX_TAG)
+  await expect(input).toHaveValue('')
+  await typeTag('fifth')
+  await expect(input).toHaveValue('')
+  await typeTag('sixth')
+  await expect(page.getByText('A workout can have at most 5 tags.')).toBeVisible()
+  await expect(input).toHaveValue('sixth')
+  const remove = page.getByRole('button', { name: 'fifth', exact: true })
+  await expectMinTarget(remove, 44)
+  await expectCentered(remove)
+  await remove.click()
+  await expect(page.getByText('fifth', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('A workout can have at most 5 tags.')).toHaveCount(0)
+  await expectAccessible(page)
+
+  // Tags count as a change: leaving asks first, and saving afterwards goes straight to the list.
+  await page.getByRole('link', { name: 'Back to workouts' }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Discard your changes?' })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await withSpareRoutine(async () => {
+    await removeRoutine(request, BUILDER_NAME)
+    await page.getByLabel('Name', { exact: true }).fill(TAGGED_NAME)
+    await page.getByRole('button', { name: 'Save workout' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: TAGGED_NAME })).toBeVisible()
+    // The card carries its tags as badges.
+    for (const name of ['legs', 'Upper body', REPS_TAG, MIX_TAG]) await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
+    const saved = ((await (await request.get('/api/workouts')).json()) as Workout[]).find(({ name }) => name === TAGGED_NAME)
+    expect(saved?.tags.map(({ name }) => name)).toEqual(['Core', 'Full body', 'Upper body', 'legs'])
+    await expectAccessible(page)
+    await removeRoutine(request, TAGGED_NAME)
+  })
 })
 
 test('focuses the first invalid field and reports a routine without timed exercises', async ({ page }) => {

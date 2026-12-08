@@ -1,6 +1,7 @@
 import type { ExerciseMode } from '../../shared/exercises'
 import type { WorkoutItem } from '../../shared/workout/types'
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -93,6 +94,27 @@ export const customExercise = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },
   table => [uniqueIndex('custom_exercise_user_id_name_unique').on(table.userId, table.name)]
+)
+
+// A tag is unique per account regardless of case and exists only while a routine of the account uses it.
+export const tag = pgTable(
+  'tag',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  table => [uniqueIndex('tag_user_id_name_unique').on(table.userId, sql`lower(${table.name})`)]
+)
+
+export const workoutTag = pgTable(
+  'workout_tag',
+  {
+    workoutId: uuid('workout_id').notNull().references(() => workouts.id, { onDelete: 'cascade' }),
+    tagId: uuid('tag_id').notNull().references(() => tag.id, { onDelete: 'cascade' })
+  },
+  table => [primaryKey({ columns: [table.workoutId, table.tagId] }), index('workout_tag_tag_id_idx').on(table.tagId)]
 )
 
 export const rateLimit = pgTable('rateLimit', {

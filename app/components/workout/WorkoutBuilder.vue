@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { FormErrorEvent, FormSubmitEvent } from '@nuxt/ui'
 import type { ShallowRef } from 'vue'
-import { getPlanLimits, MAX_SECONDS } from '#shared/workout/schema'
+import { FREE_MAX_TAGS, getPlanLimits, MAX_SECONDS, MAX_TAG_LENGTH, MAX_TAGS_PER_WORKOUT } from '#shared/workout/schema'
 import { estimateDurationSeconds } from '#shared/workout/timeline'
-import type { CustomExercise, Workout } from '#shared/workout/types'
+import type { CustomExercise, Workout, WorkoutTag } from '#shared/workout/types'
 import type { DraftItem, DraftPlan } from '~/utils/workout-builder'
 
 const props = defineProps<{ workout?: Workout }>()
@@ -15,8 +15,10 @@ const schema = translateSchema(draftPlanSchema, useTranslate())
 const isSaving = shallowRef(false)
 const isPro = await useIsPro()
 const { data: savedData, refresh: refreshSaved } = await useFetch<CustomExercise[]>('/api/custom-exercises')
+const { data: tagData } = await useFetch<WorkoutTag[]>('/api/tags')
 const limits = computed(() => getPlanLimits(isPro.value, props.workout))
 const savedExercises = computed(() => savedData.value ?? [])
+const knownTags = computed(() => (tagData.value ?? []).map(({ name }) => name))
 const isSavedOpen = shallowRef(false)
 const savingItemId = shallowRef<string | null>(null)
 const deletingExerciseId = shallowRef<string | null>(null)
@@ -24,7 +26,8 @@ const form = reactive<DraftPlan>({
   name: props.workout?.name ?? '',
   rounds: props.workout?.rounds ?? DEFAULT_ROUNDS,
   roundBreakSeconds: props.workout?.roundBreakSeconds ?? 0,
-  items: props.workout?.items.map(createDraftItem) ?? [createDraftItem()]
+  items: props.workout?.items.map(createDraftItem) ?? [createDraftItem()],
+  tags: props.workout?.tags.map(({ name }) => name) ?? []
 })
 
 const plan = computed(() => toWorkoutPlan(form))
@@ -34,21 +37,41 @@ const saveLabel = computed(() => (isSaving.value ? t('builder.saving') : t('buil
 const isRoundsLocked = computed(() => !isPro.value && (form.rounds ?? 0) >= limits.value.maxRounds)
 const isItemsLocked = computed(() => !isPro.value && form.items.length >= limits.value.maxItems)
 
+const tagsError = shallowRef<string>()
+const isTagsFull = computed(() => form.tags.length >= MAX_TAGS_PER_WORKOUT)
+// The account's tags this routine does not use yet: one tap adds one.
+const tagSuggestions = computed(() => (isTagsFull.value ? [] : knownTags.value.filter(name => !hasTag(form.tags, name))))
+const isTagLimitReached = computed(() => !isPro.value && knownTags.value.length >= FREE_MAX_TAGS)
+
+// The field refuses a sixth or a repeated tag but keeps its text: the message under it says why.
+const setTags = (tags: string[]): void => {
+  tagsError.value = undefined
+  form.tags = tags.filter(Boolean)
+}
+
+const addTag = (name: string): void => setTags([...form.tags, name])
+
+const convertTag = (name: string): string => toTag(name, knownTags.value)
+
+const onInvalidTag = (): void => {
+  tagsError.value = t(isTagsFull.value ? 'errors.maxTagsPerWorkout' : 'errors.tagDuplicate')
+}
+
 const swapItems = (from: number, to: number): void => {
   if (to < 0 || to >= form.items.length) return
   const [item] = form.items.splice(from, 1)
   if (item) form.items.splice(to, 0, item)
 }
 
-// Everything the routine is compared with what was last saved or loaded.
+// Everything the routine is compared with what was last saved or loaded. A function, not a computed: `savedPlan` is a plain variable.
 let savedPlan = JSON.stringify(plan.value)
-const isDirty = computed(() => JSON.stringify(plan.value) !== savedPlan)
+const isDirty = (): boolean => JSON.stringify(plan.value) !== savedPlan
 
 const isLeaveConfirmOpen = shallowRef(false)
 let settleLeave: ((leave: boolean) => void) | null = null
 
 const confirmLeave = async (): Promise<boolean> => {
-  if (!isDirty.value) return true
+  if (!isDirty()) return true
   isLeaveConfirmOpen.value = true
   return new Promise((resolve) => {
     settleLeave = resolve
@@ -64,7 +87,7 @@ const closeLeaveConfirm = (leave: boolean): void => {
 onBeforeRouteLeave(confirmLeave)
 
 const warnBeforeUnload = (event: BeforeUnloadEvent): void => {
-  if (!isDirty.value) return
+  if (!isDirty()) return
   event.preventDefault()
   // Chrome's legacy switch: any value, as long as it is assigned.
   event.returnValue = ''
@@ -144,7 +167,8 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
       @submit="onSubmit"
       @error="onError"
     >
-      <div class="flex flex-col gap-6 lg:col-span-2">
+      <!-- `min-w-0`: the tag chips scroll instead of widening the editor column on phones. -->
+      <div class="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <UFormField
           name="name"
           :label="$t('builder.nameLabel')"
@@ -186,6 +210,49 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
         <AppUpgradeNote
           v-if="isRoundsLocked"
           :note="$t('limits.rounds', { count: limits.maxRounds })"
+        />
+
+        <UFormField
+          name="tags"
+          :label="$t('builder.tagsLabel')"
+          :error="tagsError"
+        >
+          <UInputTags
+            :model-value="form.tags"
+            :convert-value="convertTag"
+            :max="MAX_TAGS_PER_WORKOUT"
+            :max-length="MAX_TAG_LENGTH"
+            :placeholder="$t('builder.tagsPlaceholder')"
+            class="w-full"
+            @update:model-value="setTags"
+            @invalid="onInvalidTag"
+            @blur="tagsError = undefined"
+          />
+        </UFormField>
+
+        <!-- The account's other tags: one tap adds one. -->
+        <div
+          v-if="tagSuggestions.length > 0"
+          class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+          role="group"
+          :aria-label="$t('builder.tagsExisting')"
+        >
+          <UButton
+            v-for="name in tagSuggestions"
+            :key="name"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-plus"
+            :label="name"
+            :aria-label="$t('builder.addTag', { name })"
+            class="shrink-0"
+            @click="addTag(name)"
+          />
+        </div>
+
+        <AppUpgradeNote
+          v-if="isTagLimitReached"
+          :note="$t('limits.tags', { count: FREE_MAX_TAGS })"
         />
 
         <section class="flex flex-col gap-4">
@@ -286,7 +353,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
       </div>
 
       <!-- Phones and tablets keep the summary in a bar above the tab bar. -->
-      <div class="sticky bottom-12 z-10 -mx-4 border-t border-default bg-default px-4 py-3 sm:-mx-6 sm:px-6 md:bottom-0 md:pb-safe lg:hidden">
+      <div class="sticky bottom-tab-bar z-10 -mx-4 border-t border-default bg-default px-4 py-3 sm:-mx-6 sm:px-6 md:pb-safe lg:hidden">
         <div class="flex items-center gap-4">
           <div class="flex min-w-0 flex-1 flex-col gap-2">
             <WorkoutMiniStrip

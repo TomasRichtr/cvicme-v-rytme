@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { AlertProps } from '@nuxt/ui'
+import type { AlertProps, EmptyProps } from '@nuxt/ui'
 import { FREE_MAX_WORKOUTS } from '#shared/workout/schema'
 import type { Workout } from '#shared/workout/types'
 import type { SavedRun } from '~/utils/workout-run-storage'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const errorToast = useErrorToast()
 // Not awaited on the client, so a navigation shows the skeleton instead of holding the previous page.
 const { data, pending, error, refresh } = await useFetch('/api/workouts', { lazy: true })
@@ -12,6 +14,24 @@ const isPro = await useIsPro()
 
 const list = computed(() => data.value ?? [])
 const isWorkoutLimitReached = computed(() => !isPro.value && list.value.length >= FREE_MAX_WORKOUTS)
+
+// One tag narrows the list. It lives in the URL, so a reload or a bookmark keeps it.
+const selectedTag = computed(() => (typeof route.query.tag === 'string' ? route.query.tag : ''))
+const tagCounts = computed(() => {
+  const counts = new Map<string, number>()
+  for (const workout of list.value) for (const { name } of workout.tags) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, count }))
+})
+// "" is "All".
+const filters = computed(() => [{ name: '', count: list.value.length }, ...tagCounts.value])
+const activeTag = computed(() => tagCounts.value.find(({ name }) => sameTag(name, selectedTag.value))?.name ?? '')
+const filtered = computed(() => (selectedTag.value === '' ? list.value : list.value.filter(workout => hasTag(workout.tags.map(({ name }) => name), selectedTag.value))))
+
+const selectTag = async (name: string): Promise<void> => {
+  await router.replace({ query: name === '' ? {} : { tag: name } })
+}
+
+const showAllActions = computed<NonNullable<EmptyProps['actions']>>(() => [{ label: t('workouts.filter.showAll'), color: 'neutral', variant: 'outline', onClick: () => selectTag('') }])
 
 const savedRun = shallowRef<SavedRun | null>(null)
 onMounted(() => {
@@ -104,6 +124,35 @@ const removeWorkout = async (): Promise<void> => {
         :actions="progressActions"
       />
 
+      <!-- One tag narrows the list; on phones the row scrolls instead of wrapping. -->
+      <div
+        v-if="filters.length > 1"
+        class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+        role="group"
+        :aria-label="$t('workouts.filter.label')"
+      >
+        <UButton
+          v-for="{ name, count } in filters"
+          :key="name"
+          color="neutral"
+          variant="outline"
+          :active="name === activeTag"
+          active-color="primary"
+          active-variant="outline"
+          :icon="name === activeTag ? 'i-lucide-check' : undefined"
+          :aria-pressed="name === activeTag"
+          class="shrink-0"
+          @click="selectTag(name)"
+        >
+          <span class="tabular-nums">
+            {{ name === '' ? $t('workouts.filter.all') : name }}
+            <span class="text-muted">
+              {{ count }}
+            </span>
+          </span>
+        </UButton>
+      </div>
+
       <UEmpty
         v-if="list.length === 0"
         icon="i-lucide-dumbbell"
@@ -111,12 +160,20 @@ const removeWorkout = async (): Promise<void> => {
         :description="$t('workouts.emptyDescription')"
       />
 
+      <!-- A tag the URL names that no routine uses any more. -->
+      <UEmpty
+        v-else-if="filtered.length === 0"
+        icon="i-lucide-tag"
+        :title="$t('workouts.filter.emptyTitle')"
+        :actions="showAllActions"
+      />
+
       <div
         v-else
         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         <WorkoutCard
-          v-for="workout in list"
+          v-for="workout in filtered"
           :key="workout.id"
           :workout="workout"
           @delete="confirmDelete($event)"

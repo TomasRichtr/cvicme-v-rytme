@@ -40,16 +40,12 @@ const navItems = computed(() => [
         </div>
       </UContainer>
     </header>
-    <main class="flex flex-1 flex-col px-safe">
+    <!-- The tab bar is fixed, so its height stays reserved at the end of every page. -->
+    <main class="flex flex-1 flex-col px-safe pb-tab-bar">
       <UContainer class="py-6 sm:py-8">
         <slot />
       </UContainer>
     </main>
-    <!-- Keeps the last row of a page clear of the fixed tab bar. -->
-    <div
-      class="h-12 pb-safe md:hidden"
-      aria-hidden="true"
-    />
     <AppTabBar :items="navItems" />
   </div>
 </template>
