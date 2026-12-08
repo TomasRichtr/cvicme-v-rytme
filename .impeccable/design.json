@@ -1,0 +1,650 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T12:30:11.092Z",
+  "title": "Design System: Cvičme v rytmu",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Metronome Teal",
+        "canonical": "#116B66",
+        "tonalRamp": [
+          "#0c2022",
+          "#0d2c2e",
+          "#0e3d3d",
+          "#0f514f",
+          "#116b66",
+          "#589794",
+          "#94bcba",
+          "#cfe1e0"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Metronome Teal",
+        "canonical": "#2DD4BF",
+        "tonalRamp": [
+          "#113232",
+          "#164e4a",
+          "#1c7269",
+          "#239d8f",
+          "#2dd4bf",
+          "#6ce1d2",
+          "#a1ece2",
+          "#d5f6f2"
+        ]
+      },
+      "secondary": {
+        "role": "primary",
+        "displayName": "Rest Teal",
+        "canonical": "#0F8F84",
+        "tonalRamp": [
+          "#0c2627",
+          "#0c3837",
+          "#0d4f4c",
+          "#0e6b64",
+          "#0f8f84",
+          "#57b1a9",
+          "#93cdc8",
+          "#cfe9e6"
+        ]
+      },
+      "secondary-dark": {
+        "role": "primary",
+        "displayName": "Rest Teal",
+        "canonical": "#2DD4BF",
+        "tonalRamp": [
+          "#113232",
+          "#164e4a",
+          "#1c7269",
+          "#239d8f",
+          "#2dd4bf",
+          "#6ce1d2",
+          "#a1ece2",
+          "#d5f6f2"
+        ]
+      },
+      "phase-work": {
+        "role": "phase",
+        "displayName": "Work Orange",
+        "canonical": "#F04E00",
+        "tonalRamp": [
+          "#341a10",
+          "#54230d",
+          "#7e2f0a",
+          "#b03c05",
+          "#f04e00",
+          "#f5834d",
+          "#f8af8c",
+          "#fcdccc"
+        ]
+      },
+      "phase-work-dark": {
+        "role": "phase",
+        "displayName": "Work Orange",
+        "canonical": "#FF7A1A",
+        "tonalRamp": [
+          "#372214",
+          "#593115",
+          "#854517",
+          "#bb5c18",
+          "#ff7a1a",
+          "#ffa25f",
+          "#ffc398",
+          "#ffe4d1"
+        ]
+      },
+      "phase-rest": {
+        "role": "phase",
+        "displayName": "Rest Teal",
+        "canonical": "#0F8F84",
+        "tonalRamp": [
+          "#0c2627",
+          "#0c3837",
+          "#0d4f4c",
+          "#0e6b64",
+          "#0f8f84",
+          "#57b1a9",
+          "#93cdc8",
+          "#cfe9e6"
+        ]
+      },
+      "phase-rest-dark": {
+        "role": "phase",
+        "displayName": "Rest Teal",
+        "canonical": "#2DD4BF",
+        "tonalRamp": [
+          "#113232",
+          "#164e4a",
+          "#1c7269",
+          "#239d8f",
+          "#2dd4bf",
+          "#6ce1d2",
+          "#a1ece2",
+          "#d5f6f2"
+        ]
+      },
+      "phase-prepare": {
+        "role": "phase",
+        "displayName": "Prepare Slate",
+        "canonical": "#53606E",
+        "tonalRamp": [
+          "#181e23",
+          "#222930",
+          "#2f3841",
+          "#3f4955",
+          "#53606e",
+          "#87909a",
+          "#b2b7be",
+          "#dddfe2"
+        ]
+      },
+      "phase-prepare-dark": {
+        "role": "phase",
+        "displayName": "Prepare Slate",
+        "canonical": "#98A2B3",
+        "tonalRamp": [
+          "#242930",
+          "#383e46",
+          "#525963",
+          "#717986",
+          "#98a2b3",
+          "#b7beca",
+          "#d1d5dd",
+          "#eaecf0"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "success",
+        "canonical": "#16794A",
+        "tonalRamp": [
+          "#0d221d",
+          "#0f3125",
+          "#11442f",
+          "#135b3b",
+          "#16794a",
+          "#5ca180",
+          "#96c3ae",
+          "#d0e4db"
+        ]
+      },
+      "success-dark": {
+        "role": "status",
+        "displayName": "success-dark",
+        "canonical": "#75E0A7",
+        "tonalRamp": [
+          "#1e352e",
+          "#2d5242",
+          "#40785d",
+          "#57a57e",
+          "#75e0a7",
+          "#9ee9c1",
+          "#c1f1d7",
+          "#e3f9ed"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "info",
+        "canonical": "#175CD3",
+        "tonalRamp": [
+          "#0d1d36",
+          "#0f2850",
+          "#113673",
+          "#14469d",
+          "#175cd3",
+          "#5d8de0",
+          "#97b6eb",
+          "#d1def6"
+        ]
+      },
+      "info-dark": {
+        "role": "status",
+        "displayName": "info-dark",
+        "canonical": "#84CAFF",
+        "tonalRamp": [
+          "#21313d",
+          "#324b5f",
+          "#486d89",
+          "#6296bd",
+          "#84caff",
+          "#a9daff",
+          "#c8e7ff",
+          "#e6f4ff"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "warning",
+        "canonical": "#946200",
+        "tonalRamp": [
+          "#241e10",
+          "#372a0d",
+          "#50390a",
+          "#6e4b05",
+          "#946200",
+          "#b4914d",
+          "#cfb88c",
+          "#eae0cc"
+        ]
+      },
+      "warning-dark": {
+        "role": "status",
+        "displayName": "warning-dark",
+        "canonical": "#FBD44C",
+        "tonalRamp": [
+          "#36321d",
+          "#584e25",
+          "#837230",
+          "#b89d3c",
+          "#fbd44c",
+          "#fce182",
+          "#fdecae",
+          "#fef6db"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "error",
+        "canonical": "#B42318",
+        "tonalRamp": [
+          "#291314",
+          "#411515",
+          "#601916",
+          "#851d17",
+          "#b42318",
+          "#cb655d",
+          "#dd9c97",
+          "#f0d3d1"
+        ]
+      },
+      "error-dark": {
+        "role": "status",
+        "displayName": "error-dark",
+        "canonical": "#FDA29B",
+        "tonalRamp": [
+          "#37292b",
+          "#583e3f",
+          "#845957",
+          "#b97975",
+          "#fda29b",
+          "#febeb9",
+          "#fed5d2",
+          "#ffeceb"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0E141B",
+        "tonalRamp": [
+          "#0c1014",
+          "#0c1116",
+          "#0d1217",
+          "#0d1319",
+          "#0e141b",
+          "#565b5f",
+          "#939598",
+          "#cfd0d1"
+        ]
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#373a3d",
+          "#595c5f",
+          "#858789",
+          "#bbbcbd",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#53606E",
+        "tonalRamp": [
+          "#181e23",
+          "#222930",
+          "#2f3841",
+          "#3f4955",
+          "#53606e",
+          "#87909a",
+          "#b2b7be",
+          "#dddfe2"
+        ]
+      },
+      "text-muted-dark": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#98A2B3",
+        "tonalRamp": [
+          "#242930",
+          "#383e46",
+          "#525963",
+          "#717986",
+          "#98a2b3",
+          "#b7beca",
+          "#d1d5dd",
+          "#eaecf0"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#373a3d",
+          "#595c5f",
+          "#858789",
+          "#bbbcbd",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#0B0F13",
+        "tonalRamp": [
+          "#0b0f13",
+          "#0b0f13",
+          "#0b0f13",
+          "#0b0f13",
+          "#0b0f13",
+          "#54575a",
+          "#919395",
+          "#cecfd0"
+        ]
+      },
+      "bg-muted": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#F3F5F7",
+        "tonalRamp": [
+          "#35383c",
+          "#55595c",
+          "#7f8285",
+          "#b2b5b7",
+          "#f3f5f7",
+          "#f7f8f9",
+          "#fafbfb",
+          "#fdfdfd"
+        ]
+      },
+      "bg-muted-dark": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#11161B",
+        "tonalRamp": [
+          "#0c1014",
+          "#0d1116",
+          "#0e1317",
+          "#0f1419",
+          "#11161b",
+          "#585c5f",
+          "#949698",
+          "#cfd0d1"
+        ]
+      },
+      "bg-elevated": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "canonical": "#E9EDF1",
+        "tonalRamp": [
+          "#33373b",
+          "#52565a",
+          "#7a7e82",
+          "#abafb3",
+          "#e9edf1",
+          "#f0f2f5",
+          "#f5f7f9",
+          "#fbfbfc"
+        ]
+      },
+      "bg-elevated-dark": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "canonical": "#171E25",
+        "tonalRamp": [
+          "#0d1216",
+          "#0f1419",
+          "#11171c",
+          "#141a20",
+          "#171e25",
+          "#5d6266",
+          "#979a9d",
+          "#d1d2d3"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#D3DAE0",
+        "tonalRamp": [
+          "#2f3438",
+          "#4b5055",
+          "#6f757a",
+          "#9ba1a7",
+          "#d3dae0",
+          "#e0e5e9",
+          "#ebeef1",
+          "#f6f8f9"
+        ]
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#27313B",
+        "tonalRamp": [
+          "#10151a",
+          "#141a20",
+          "#192027",
+          "#1f2730",
+          "#27313b",
+          "#686f76",
+          "#9ea2a7",
+          "#d4d6d8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "The countdown inside the timer ring."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The one page title."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Card and section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading and form input."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Metadata and helper notes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Upper-case group captions."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Hover, press and focus colour changes."
+      },
+      {
+        "name": "duration-page",
+        "value": "200ms",
+        "purpose": "Page, dialog and sheet transitions, always with ease-out."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Transitions and pulses turn off; nothing slides."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid action of a screen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-7-7v14\"/></svg>New workout</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 4px; font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; cursor: pointer; touch-action: manipulation; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--ui-primary, #116B66); outline-offset: 2px; } .ds-btn svg { width: 20px; height: 20px; flex: none; } .ds-btn-primary { background: var(--ui-primary, #116B66); color: var(--ui-bg, #FFFFFF); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--ui-primary, #116B66) 75%, var(--ui-bg, #FFFFFF)); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-primary-outline",
+      "description": "A prominent secondary action: Start, Continue, Retry.",
+      "html": "<button class=\"ds-btn ds-btn-outline\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/></svg>Start</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 4px; font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; cursor: pointer; touch-action: manipulation; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--ui-primary, #116B66); outline-offset: 2px; } .ds-btn svg { width: 20px; height: 20px; flex: none; } .ds-btn-outline { background: transparent; color: var(--ui-primary, #116B66); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ui-primary, #116B66) 50%, transparent); } .ds-btn-outline:hover { background: color-mix(in oklab, var(--ui-primary, #116B66) 10%, transparent); }"
+    },
+    {
+      "name": "Neutral Outline Button",
+      "kind": "button",
+      "refersTo": "button-neutral-outline",
+      "description": "A per-row tool such as edit or delete; icon-only renders 44 × 44.",
+      "html": "<button class=\"ds-btn ds-btn-square\" aria-label=\"Delete\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 4px; font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; cursor: pointer; touch-action: manipulation; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--ui-primary, #116B66); outline-offset: 2px; } .ds-btn svg { width: 20px; height: 20px; flex: none; } .ds-btn-square { min-width: 44px; padding: 8px; background: var(--ui-bg, #FFFFFF); color: var(--ui-text, #0E141B); box-shadow: inset 0 0 0 1px var(--ui-border, #D3DAE0); } .ds-btn-square:hover { background: var(--ui-bg-elevated, #E9EDF1); }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Only inside a confirmation, named after its action.",
+      "html": "<button class=\"ds-btn ds-btn-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg>Delete workout</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 4px; font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; cursor: pointer; touch-action: manipulation; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--ui-primary, #116B66); outline-offset: 2px; } .ds-btn svg { width: 20px; height: 20px; flex: none; } .ds-btn-destructive { background: var(--ui-error, #B42318); color: var(--ui-bg, #FFFFFF); } .ds-btn-destructive:hover { background: color-mix(in oklab, var(--ui-error, #B42318) 75%, var(--ui-bg, #FFFFFF)); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "16 px text so phones do not zoom; 44 px tall.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Name</span><input class=\"ds-input\" placeholder=\"Morning routine\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; color: var(--ui-text, #0E141B); } .ds-input { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 4px; background: var(--ui-bg, #FFFFFF); color: var(--ui-text, #0E141B); font: 400 16px/1.5 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; box-shadow: inset 0 0 0 1px var(--ui-bg-elevated, #E9EDF1); transition: box-shadow 150ms ease-out; } .ds-input::placeholder { color: var(--ui-text-muted, #53606E); } .ds-input:focus-visible { outline: 2px solid var(--ui-primary, #116B66); outline-offset: 2px; box-shadow: inset 0 0 0 1px var(--ui-primary, #116B66); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Paper, a 1 px ring, one radius, no shadow.",
+      "html": "<article class=\"ds-card\"><h2 class=\"ds-title\">Interval mix</h2><p class=\"ds-meta\">2 rounds · 3 exercises</p><div class=\"ds-strip\"><span class=\"ds-work\"></span><span class=\"ds-rest\"></span><span class=\"ds-work\"></span></div></article>",
+      "css": ".ds-card { max-width: 280px; padding: 16px; border-radius: 4px; background: var(--ui-bg, #FFFFFF); box-shadow: 0 0 0 1px var(--ui-border, #D3DAE0); display: flex; flex-direction: column; gap: 8px; } .ds-title { margin: 0; font: 600 18px/1.55 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; color: var(--ui-text, #0E141B); } .ds-meta { margin: 0; font: 400 14px/1.43 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; color: var(--ui-text-muted, #53606E); font-variant-numeric: tabular-nums; } .ds-strip { display: flex; gap: 1px; height: 6px; border-radius: 999px; overflow: hidden; } .ds-strip span { height: 100%; } .ds-work { background: var(--color-phase-work, #F04E00); } .ds-rest { background: var(--color-phase-rest, #0F8F84); }"
+    },
+    {
+      "name": "Tab Bar Item",
+      "kind": "nav",
+      "refersTo": "tab-item",
+      "description": "Phone navigation: icon over label, 48 px, teal and aria-current when active.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Main\"><a class=\"ds-tab is-active\" href=\"#\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829zM2.5 21.5l1.4-1.4M20.1 3.9l1.4-1.4M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829zM9.6 14.4l4.8-4.8\"/></svg><span>Workouts</span></a><a class=\"ds-tab\" href=\"#\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5m4-1v5l4 2\"/></g></svg><span>History</span></a></nav>",
+      "css": ".ds-tabs { display: flex; width: 240px; border-top: 1px solid var(--ui-border, #D3DAE0); background: var(--ui-bg, #FFFFFF); } .ds-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 8px 0; font: 500 12px/1.33 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; color: var(--ui-text-muted, #53606E); text-decoration: none; transition: color 150ms ease-out; } .ds-tab:hover { color: var(--ui-text, #0E141B); } .ds-tab.is-active { color: var(--ui-primary, #116B66); }"
+    },
+    {
+      "name": "Neutral Badge",
+      "kind": "chip",
+      "refersTo": "badge-neutral",
+      "description": "Quiet metadata: duration, rounds, \"Coming soon\".",
+      "html": "<span class=\"ds-badge\">2 min 25 s</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; background: var(--ui-bg-elevated, #E9EDF1); color: var(--ui-text, #0E141B); font: 500 14px/1.25 -apple-system, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Metronome",
+    "overview": "A metronome does one thing with total reliability and shows it plainly: a steady beat, a readable scale, a case without ornament. The interface takes after it. Every screen is a tool that a person uses mid-exertion or between two workouts: nothing decorative stands between them and the next step, and everything that remains is drawn with the precision of an instrument face — one-pixel lines, one corner radius, system type in three weights of one family, and numbers set in tabular figures so that columns of seconds do not jitter.\n\nColour is spent on meaning, not on mood. Teal marks the one primary action of a screen and the current place in navigation. Orange and teal stripes, borrowed from the player's work and rest phases, describe a routine at a glance before a single word is read. Everything else is a neutral grey scale that carries text, lines and quiet surfaces. Depth is never painted with shadows: a surface is separated by its line or by one step of the neutral scale.",
+    "keyCharacteristics": [
+      "One corner radius for the whole product (4 px); circles are reserved for the timer ring, the avatar and radio dots.",
+      "1 px borders and rings; no shadows on any surface, overlay or toast.",
+      "System font stack only; titles at weight 600, body at 400, labels at 600 with wide tracking.",
+      "Tabular figures wherever a number can change: clocks, durations, rounds, table columns.",
+      "44 px smallest target everywhere; 48 px for the primary control on the player and the tab bar.",
+      "One solid primary button per screen; every other action is an outline or a ghost.",
+      "Motion of 150–250 ms that reports a state change and stops when the system asks for reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Solid Rule",
+        "body": "A screen owns exactly one solid teal button. Start on a workout card is an outline, Continue is an outline, Retry is an outline, Cancel is always an outline, so that the solid button is findable without reading.",
+        "section": "colors"
+      },
+      {
+        "name": "The Phase Palette Rule",
+        "body": "Orange means work, teal means rest, slate means get ready. These three hues appear only where a routine's time is drawn — the player and the mini strips — and never as decoration elsewhere.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any number that can change or be compared is set in tabular figures: clocks, durations, round counts, the history table. Prose numbers may stay proportional.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Weight Rule",
+        "body": "400 for reading, 500 for control labels, 600 for titles and captions. Nothing is bold (700) and nothing is lighter than 400.",
+        "section": "colors"
+      },
+      {
+        "name": "The Line-Or-Tint Rule",
+        "body": "Separate with a line or with a tint, never with both a line and a shadow, and never with a blur. A card is Paper with a Line ring; that is the whole material.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Radius Rule",
+        "body": "If a corner is not a full circle, it is 4 px. There is no second radius to choose.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use semantic colours (`text-muted`, `bg-default`, `border-default`, `bg-phase-work`) and never a palette value, so both schemes and any future re-roll hold.",
+      "Do give every control at least 44 px in both directions; 48 px for the player's main control and tab bar items.",
+      "Do put exactly one solid primary button on a screen and make everything else an outline or a ghost.",
+      "Do draw routines with the phase palette and keep those hues out of everything else.",
+      "Do set changing numbers in tabular figures and let Czech strings run 30–40 % longer than English.",
+      "Do separate with a 1 px line or one neutral tint, and use 4 px for every corner that is not a circle.",
+      "Do name a destructive button after its action and focus the safe one when a confirmation opens.",
+      "Do respect `prefers-reduced-motion`: fade or jump, never slide, pulse or sweep."
+    ],
+    "donts": [
+      "Don't use shadows, blurs or glass on any surface, including overlays.",
+      "Don't write a raw pixel, colour or arbitrary value in markup; add or use a design token instead.",
+      "Don't use more than the three weights 400, 500 and 600 or load a webfont.",
+      "Don't convey a phase or a state by colour alone; pair it with a word, an icon or a spoken cue.",
+      "Don't put a second navigation, a picker or any other control in the phone header besides the brand and the account.",
+      "Don't autofocus a text field on a phone; the keyboard opens only when the user taps into it."
+    ]
+  }
+}
