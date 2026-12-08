@@ -10,7 +10,7 @@
           name="i-lucide-timer-reset"
           class="size-10 text-primary"
         />
-        <h1 class="text-2xl font-bold text-highlighted">
+        <h1 class="text-2xl font-semibold text-highlighted">
           Cvičme v rytmu
         </h1>
         <p class="text-sm text-muted">

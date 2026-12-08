@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ workoutName: string, completedRounds: number, totalRounds: number, durationSeconds: number, isSaved: boolean }>()
+const emit = defineEmits<{
+  retry: []
+}>()
 
 const isComplete = computed(() => props.completedRounds >= props.totalRounds)
 </script>
@@ -38,11 +41,20 @@ const isComplete = computed(() => props.completedRounds >= props.totalRounds)
       :label="$t('common.back')"
       class="min-h-12"
     />
-    <p
+    <div
       v-if="!isSaved"
-      class="text-sm text-muted"
+      class="flex flex-col items-center gap-2"
     >
-      {{ $t('summary.notSaved') }}
-    </p>
+      <p class="text-sm text-muted">
+        {{ $t('summary.notSaved') }}
+      </p>
+      <UButton
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-rotate-ccw"
+        :label="$t('common.retry')"
+        @click="emit('retry')"
+      />
+    </div>
   </div>
 </template>

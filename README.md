@@ -11,7 +11,8 @@ and keep every session in your history.
 - Nitro server routes, [Drizzle ORM](https://orm.drizzle.team) + PostgreSQL
 - [better-auth](https://better-auth.com) — email & password, optional Google sign-in
 - PWA via [@vite-pwa/nuxt](https://vite-pwa.dev.nuxtjs.org)
-- Vitest for the workout timeline logic
+- Vitest for the workout timeline logic, Playwright for end-to-end tests
+- Design tokens, typography and component rules in [`DESIGN.md`](DESIGN.md)
 
 ## Setup
 
@@ -33,12 +34,13 @@ and keep every session in your history.
 | `lint` / `lint:fix` | ESLint |
 | `typecheck` | `nuxt typecheck` |
 | `test` | Vitest |
+| `test:e2e` | Playwright end-to-end tests against the running app (see below) |
 
 ## Development
 
 ### Locales
 
-The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English; the `EN` / `CS` switcher in the header calls `setLocale`, which stores the choice in that cookie. URLs never change (`strategy: 'no_prefix'`). All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
+The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English; the `EN` / `CS` switcher in the header calls `setLocale`, which stores the choice in that cookie. URLs never change (`strategy: 'no_prefix'`). The switcher calls `setLocale` from the header on tablet and desktop and from the account menu on phones. All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
 
 ## Free plan and Pro
 
@@ -46,7 +48,16 @@ New accounts start on the free plan: at most 3 saved workouts with 3 exercises a
 
 ## Saved exercises
 
-Besides the catalogue and one-off names, an account can keep its own exercises (a name plus a default mode, at most 50 per account, unique by name) in the `custom_exercise` table, managed through `/api/custom-exercises`. In the routine builder they form the "My exercises" group at the top of the exercise dropdown, marked with a user icon; a name typed into the one-off field can be saved with the star button next to it, and the "My exercises" section next to the heading lists them for deleting. A routine stores only the name (`exercise: { type: 'custom', name }`), so deleting a saved exercise never changes routines that already use it.
+Besides the catalogue and one-off names, an account can keep its own exercises (a name plus a default mode, at most 50 per account, unique by name) in the `custom_exercise` table, managed through `/api/custom-exercises`. In the routine builder they form the "My exercises" group at the top of the exercise dropdown, marked with a user icon; a name typed into the one-off field can be saved with the star button next to it, and the "My exercises" disclosure next to the heading (in the side panel from 1024 px) lists them for deleting. A routine stores only the name (`exercise: { type: 'custom', name }`), so deleting a saved exercise never changes routines that already use it.
+
+## End-to-end tests
+
+Playwright drives the real app in Chromium at three viewports (phone 390×844, tablet 768×1024, desktop 1280×800) in light and dark, and runs axe on every state it visits (`wcag2a`, `wcag2aa`, `wcag21aa`, zero violations allowed).
+
+1. `npx playwright install chromium` — once per machine.
+2. `npm run test:e2e`. It starts `npm run dev` itself and reuses a dev server that is already running; set `E2E_BASE_URL` to test another instance (the default is the dev URL from Setup).
+
+The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session in `e2e/.auth/user.json`, which the six viewport projects reuse; the folder is ignored by git. The account is throwaway — a random address on the reserved `example.invalid` domain — and is seeded with two routines ("Interval mix", "Reps only") and one history entry. Specs add and remove their own data, and the player specs leave finished sessions in that account's history, so run them against a database you do not mind filling with test data. Tests run in parallel, including those of one file, so the builder specs take a lock in `test-results/` for the free plan's single spare routine.
 
 ## Environment variables
 

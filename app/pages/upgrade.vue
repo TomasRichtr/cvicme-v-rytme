@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import type { WorkoutItem } from '#shared/workout/types'
+
 const { t } = useI18n()
 
 useHead({ title: () => t('upgrade.title') })
 
+// Decorative, in the player's phase colours: what "unlimited" looks like on a timeline.
+const TIMED: WorkoutItem = { exercise: { type: 'catalog', key: 'push-up' }, mode: 'time', durationSeconds: 20, restSeconds: 10 }
+const REPS: WorkoutItem = { exercise: { type: 'catalog', key: 'squat' }, mode: 'reps', targetReps: 10, restSeconds: 20 }
+
 const benefits = computed(() => [
-  { icon: 'i-lucide-list-checks', label: t('upgrade.benefits.workouts') },
-  { icon: 'i-lucide-dumbbell', label: t('upgrade.benefits.exercises') },
-  { icon: 'i-lucide-repeat', label: t('upgrade.benefits.rounds') }
+  { label: t('upgrade.benefits.workouts'), strip: { rounds: 4, roundBreakSeconds: 15, items: [TIMED] } },
+  { label: t('upgrade.benefits.exercises'), strip: { rounds: 1, roundBreakSeconds: 0, items: [TIMED, REPS, TIMED, REPS, TIMED] } },
+  { label: t('upgrade.benefits.rounds'), strip: { rounds: 8, roundBreakSeconds: 15, items: [REPS] } }
 ])
 </script>
 
@@ -14,38 +20,46 @@ const benefits = computed(() => [
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <AppPageHeader :title="$t('upgrade.title')" />
 
-    <p class="text-sm text-muted">
+    <p class="max-w-prose text-muted">
       {{ $t('upgrade.description') }}
     </p>
 
-    <UCard>
+    <UCard :ui="{ header: 'py-4', body: 'flex flex-col gap-6' }">
+      <template #header>
+        <WorkoutMiniStrip
+          :rounds="6"
+          :round-break-seconds="15"
+          :items="[TIMED, REPS]"
+          class="h-2"
+        />
+      </template>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-3xl font-semibold text-highlighted tabular-nums">{{ $t('upgrade.price') }}</span>
+          <UBadge
+            color="neutral"
+            variant="subtle"
+            :label="$t('upgrade.comingSoon')"
+          />
+        </div>
+        <p class="text-sm text-muted">
+          {{ $t('upgrade.priceNote') }}
+        </p>
+      </div>
+
       <ul class="flex flex-col gap-4">
         <li
-          v-for="{ icon, label } in benefits"
-          :key="icon"
-          class="flex items-center gap-3"
+          v-for="{ label, strip } in benefits"
+          :key="label"
+          class="flex items-center gap-4"
         >
-          <UIcon
-            :name="icon"
-            class="size-5 text-primary"
-          />
+          <div class="w-16 shrink-0">
+            <WorkoutMiniStrip v-bind="strip" />
+          </div>
           <span class="font-medium text-highlighted">{{ label }}</span>
         </li>
       </ul>
-    </UCard>
-
-    <UCard :ui="{ body: 'flex flex-col gap-3' }">
-      <div class="flex items-center gap-3">
-        <span class="text-3xl font-bold text-highlighted">{{ $t('upgrade.price') }}</span>
-        <UBadge
-          color="warning"
-          variant="subtle"
-          :label="$t('upgrade.comingSoon')"
-        />
-      </div>
-      <p class="text-sm text-muted">
-        {{ $t('upgrade.priceNote') }}
-      </p>
     </UCard>
 
     <ULink

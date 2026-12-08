@@ -19,9 +19,12 @@ export const formatDuration = (totalSeconds: number, t: Translate): string => {
   return parts.filter(Boolean).join(' ') || `0 ${second}`
 }
 
-const dateTimeFormatters = useMemoize((locale: string): Intl.DateTimeFormat => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }))
+const clockFormatters = useMemoize((locale: string): Intl.DateTimeFormat => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }))
+const dayFormatters = useMemoize((locale: string): Intl.DateTimeFormat => new Intl.DateTimeFormat(locale, { dateStyle: 'full' }))
 
-export const formatDateTime = (isoDate: string, locale: string): string => dateTimeFormatters(locale).format(new Date(isoDate))
+export const formatTime = (isoDate: string, locale: string): string => clockFormatters(locale).format(new Date(isoDate))
+
+export const formatDay = (isoDate: string, locale: string): string => dayFormatters(locale).format(new Date(isoDate))
 
 // Server failures carry translation keys (form validation) or stable auth error codes instead of prose.
 // Nitro nests what a handler gave `createError` under `data`; better-auth responds with the bare object.

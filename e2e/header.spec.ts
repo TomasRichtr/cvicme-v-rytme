@@ -25,8 +25,8 @@ const expectInsideViewport = async (page: Page, element: Locator): Promise<void>
 
 const accountMenu = (page: Page): Locator => page.getByRole('menu')
 
-const openAccountMenu = async (page: Page): Promise<void> => {
-  await page.getByRole('button', { name: 'Account menu' }).click()
+const openAccountMenu = async (page: Page, name = 'Account menu'): Promise<void> => {
+  await page.getByRole('button', { name }).click()
   await accountMenu(page).waitFor({ state: 'visible' })
   // The menu scales in; axe reads the half-faded text as low contrast.
   await page.waitForTimeout(300)
@@ -36,10 +36,12 @@ test.describe('phones', () => {
   test.skip(({ isMobile }) => !isMobile, 'phones only')
 
   test('keeps every page inside a phone viewport', async ({ page }) => {
-    for (const width of PHONE_WIDTHS) {
-      await page.setViewportSize({ width, height: 844 })
-      for (const path of PAGES) {
-        await visit(page, path)
+    // Five page loads under the whole suite.
+    test.slow()
+    for (const path of PAGES) {
+      await visit(page, path)
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 844 })
         await expectNoHorizontalOverflow(page)
       }
     }
@@ -103,7 +105,7 @@ test.describe('phones', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
     await expect(page.getByRole('heading', { level: 1, name: 'Vaše tréninky' })).toBeVisible()
 
-    await openAccountMenu(page)
+    await openAccountMenu(page, 'Nabídka účtu')
     await expect(accountMenu(page).getByRole('menuitemcheckbox', { name: 'Tmavý', exact: true })).toHaveAttribute('aria-checked', 'true')
     await expect(accountMenu(page).getByRole('menuitemcheckbox', { name: 'Čeština', exact: true })).toHaveAttribute('aria-checked', 'true')
   })

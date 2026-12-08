@@ -4,6 +4,7 @@ const props = defineProps<{
   title: string
   description?: string
   confirmLabel: string
+  cancelLabel?: string
 }>()
 
 const emit = defineEmits<{
@@ -31,7 +32,7 @@ const isOpen = computed({
         <UButton
           color="neutral"
           variant="outline"
-          :label="t('common.cancel')"
+          :label="cancelLabel ?? t('common.cancel')"
           @click="isOpen = false"
         />
         <UButton

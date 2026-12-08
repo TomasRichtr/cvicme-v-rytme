@@ -29,7 +29,7 @@ export default defineAppConfig({
       }
     },
     selectMenu: {
-      slots: { base: 'min-h-11', content: 'shadow-none' },
+      slots: { base: 'min-h-11', content: 'shadow-none', item: 'min-h-11' },
       defaultVariants: {
         size: 'lg'
       }

@@ -28,6 +28,11 @@
   --color-phase-work: #F04E00;
   --color-phase-rest: #0F8F84;
   --color-phase-prepare: #53606E;
+
+  /* One radius for every control and surface (Tailwind inlines these into `rounded-*`). */
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
 }
 
 @media (min-width: 40rem) {
@@ -68,11 +73,6 @@
   --ui-bg-elevated: #E9EDF1;
 
   --ui-border: #D3DAE0;
-
-  /* One radius for every control and surface. Nuxt UI scales its corners from these, so they collapse to 4 px. */
-  --radius-md: 0.25rem;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.25rem;
 
   /* Derived: the palette has one neutral line and one strong neutral per scheme. */
   --ui-text-toned: var(--ui-text);

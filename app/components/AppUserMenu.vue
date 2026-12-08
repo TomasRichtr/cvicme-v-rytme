@@ -61,6 +61,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
     v-if="user"
     :items="items"
     :content="{ align: 'end' }"
+    :modal="false"
     :ui="{ content: preferences ? 'w-80' : '', group: 'flex items-center gap-1' }"
   >
     <UButton
@@ -76,7 +77,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
       <span class="hidden max-w-32 truncate lg:inline">{{ user.name }}</span>
       <UIcon
         name="i-lucide-chevron-down"
-        class="hidden size-4 text-dimmed md:inline-block"
+        class="hidden size-4 text-dimmed lg:inline-block"
       />
     </UButton>
   </UDropdownMenu>

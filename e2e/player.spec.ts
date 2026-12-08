@@ -59,6 +59,8 @@ test('offers Done on a reps step and shows the summary once the routine ends', a
   await expect(clock(page)).toHaveText('12')
   await expect(control(page, 'Done')).toBeVisible()
   await expect(control(page, 'Pause')).toHaveCount(0)
+  // Rep steps say their count next to what comes next.
+  await expect(page.getByText(/12 reps · Then 5 s rest/)).toBeVisible()
   await expectCentered(control(page, 'Done'))
   await expectAccessible(page)
 
@@ -74,4 +76,14 @@ test('offers Done on a reps step and shows the summary once the routine ends', a
   await expect(page.getByRole('heading', { level: 1, name: 'Workout complete' })).toBeVisible()
   await expect(page.getByText('1 / 1')).toBeVisible()
   await expectAccessible(page)
+})
+
+test('keeps the keyboard focus on one main control', async ({ page, request }) => {
+  await visit(page, `/run/${await routineId(request, MIX_NAME)}`)
+  const focused = (): Promise<string | null> => page.evaluate(() => document.activeElement?.textContent?.trim() ?? null)
+  await control(page, 'Start').focus()
+  await page.keyboard.press('Space')
+  await expect.poll(focused).toBe('Pause')
+  await page.keyboard.press('Space')
+  await expect.poll(focused).toBe('Resume')
 })

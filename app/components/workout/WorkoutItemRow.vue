@@ -89,7 +89,7 @@ const canSave = computed(() => selectedKey.value === CUSTOM_EXERCISE_KEY && cust
       orientation="horizontal"
       :ui="{
         fieldset: 'gap-2',
-        item: 'min-h-11 flex-1 justify-center border-0 py-2 text-sm ring ring-inset ring-default has-data-[state=checked]:ring-primary/50'
+        item: 'min-h-11 flex-1 items-center justify-center border-0 py-2 text-sm ring ring-inset ring-default has-data-[state=checked]:ring-primary/50 has-focus-visible:ring-primary'
       }"
       @update:model-value="emit('patch', { mode: $event as ExerciseMode })"
     />

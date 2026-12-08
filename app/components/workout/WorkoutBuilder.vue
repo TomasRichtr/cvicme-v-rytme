@@ -73,6 +73,7 @@ onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload))
 onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 
 const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => {
+  if (isSaving.value) return
   isSaving.value = true
   try {
     const url = props.workout ? `/api/workouts/${props.workout.id}` : '/api/workouts'
@@ -123,7 +124,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:max-w-6xl">
     <ULink
       to="/"
-      class="inline-flex items-center gap-2 self-start text-sm text-muted hover:text-highlighted"
+      class="inline-flex items-center gap-2 text-sm text-muted hover:text-highlighted"
     >
       <UIcon
         name="i-lucide-arrow-left"
@@ -134,9 +135,11 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
 
     <AppPageHeader :title="workout ? $t('workouts.edit') : $t('workouts.new')" />
 
+    <!-- Inputs stay enabled during a submit: the form disables them otherwise, before the first invalid one can take the focus. -->
     <UForm
       :schema="schema"
       :state="form"
+      :loading-auto="false"
       class="grid gap-6 lg:grid-cols-3"
       @submit="onSubmit"
       @error="onError"

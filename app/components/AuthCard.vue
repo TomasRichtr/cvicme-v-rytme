@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { AuthFormField, ButtonProps, FormSubmitEvent } from '@nuxt/ui'
+import type { InputHTMLAttributes } from 'vue'
 import { PASSWORD_MIN_LENGTH } from '#shared/auth'
 import { z } from 'zod'
 
 type Mode = 'login' | 'register'
+// Keyboards: no capitals or spell-check marks, and "Go" instead of "Return".
+type AuthField = AuthFormField & Pick<InputHTMLAttributes, 'autocapitalize' | 'spellcheck' | 'enterkeyhint'>
 
 const props = defineProps<{ mode: Mode }>()
 
@@ -20,10 +23,12 @@ const registerSchema = loginSchema.extend({ name: z.string().trim().min(1, 'erro
 
 type AuthData = z.output<typeof loginSchema> | z.output<typeof registerSchema>
 
-const fields = computed<AuthFormField[]>(() => {
-  const name: AuthFormField = { name: 'name', type: 'text', label: t('auth.name.label'), placeholder: t('auth.name.placeholder'), size: 'xl' }
-  const email: AuthFormField = { name: 'email', type: 'text', label: t('auth.email.label'), placeholder: t('auth.email.placeholder'), size: 'xl' }
-  const password: AuthFormField = { name: 'password', type: 'password', label: t('auth.password.label'), placeholder: t('auth.password.placeholder', PASSWORD_MIN_LENGTH), size: 'xl' }
+const KEYBOARD = { size: 'xl', autocapitalize: 'none', spellcheck: false, enterkeyhint: 'go' } as const
+
+const fields = computed<AuthField[]>(() => {
+  const name: AuthField = { ...KEYBOARD, name: 'name', type: 'text', autocomplete: 'name', label: t('auth.name.label'), placeholder: t('auth.name.placeholder') }
+  const email: AuthField = { ...KEYBOARD, name: 'email', type: 'email', autocomplete: 'email', label: t('auth.email.label'), placeholder: t('auth.email.placeholder') }
+  const password: AuthField = { ...KEYBOARD, name: 'password', type: 'password', autocomplete: isRegistering.value ? 'new-password' : 'current-password', label: t('auth.password.label'), placeholder: t('auth.password.placeholder', PASSWORD_MIN_LENGTH) }
   return isRegistering.value ? [name, email, password] : [email, password]
 })
 

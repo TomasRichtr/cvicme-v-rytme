@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ButtonProps } from '@nuxt/ui'
 import { DEFAULT_EXERCISES } from '#shared/exercises'
 import { buildTimeline, COUNTDOWN_SECONDS, exerciseName } from '#shared/workout/timeline'
 import type { TimelineStep } from '#shared/workout/timeline'
@@ -7,7 +8,8 @@ import type { VoiceCue } from '~/utils/workout-audio'
 
 type Phase = 'ready' | 'running' | 'paused' | 'finished'
 type Tone = 'exercise' | 'rest' | 'prepare'
-type RunSummary = Readonly<{ durationSeconds: number, completedRounds: number, isSaved: boolean }>
+type RunSummary = Readonly<{ durationSeconds: number, completedRounds: number, finishedAt: Date, isSaved: boolean }>
+type MainControl = Pick<StepControl, 'icon' | 'label' | 'run'> & Pick<ButtonProps, 'color' | 'variant'>
 type StepControl = Readonly<{ icon: string, label: string, run: () => void, disabled?: boolean }>
 
 const TICK_INTERVAL_MS = 100
@@ -120,7 +122,14 @@ const finish = async (isComplete: boolean): Promise<void> => {
   audio.speak(isComplete ? 'complete' : 'stopped', locale.value)
   void releaseWakeLock()
   const durationSeconds = Math.max(0, Math.round((finishedAt.getTime() - startedAt.value) / 1000))
-  summary.value = { durationSeconds, completedRounds, isSaved: await saveSession({ completedRounds, finishedAt }) }
+  summary.value = { durationSeconds, completedRounds, finishedAt, isSaved: await saveSession({ completedRounds, finishedAt }) }
+}
+
+// The summary keeps what was not saved, so the user can try again from there.
+const retrySave = async (): Promise<void> => {
+  const current = summary.value
+  if (!current || current.isSaved) return
+  summary.value = { ...current, isSaved: await saveSession({ completedRounds: current.completedRounds, finishedAt: current.finishedAt }) }
 }
 
 const onElapsed = (): void => {
@@ -195,6 +204,14 @@ const sweepMs = shallowRef(0)
 watch([stepIndex, phase, isReducedMotion], () => {
   const isSweeping = phase.value === 'running' && isTimed.value && isReducedMotion.value !== 'reduce'
   sweepMs.value = isSweeping ? Math.max(0, (endsAt.value ?? 0) - now.value) : 0
+})
+
+// One element from Start to Done, so a keyboard or a screen reader never loses the main control's focus.
+const mainControl = computed<MainControl>(() => {
+  if (phase.value === 'ready') return { icon: 'i-lucide-play', label: isResuming ? t('player.resume') : t('player.start'), run: start, color: 'primary', variant: 'solid' }
+  if (!isTimed.value) return { icon: 'i-lucide-check', label: t('player.done'), run: advance, color: 'primary', variant: 'solid' }
+  const paused = phase.value === 'paused'
+  return { icon: paused ? 'i-lucide-play' : 'i-lucide-pause', label: paused ? t('player.resume') : t('player.pause'), run: togglePause, color: 'neutral', variant: 'outline' }
 })
 
 const stepControls = computed<StepControl[]>(() => [
@@ -276,6 +293,7 @@ onBeforeUnmount(() => {
         :total-rounds="workout.rounds"
         :duration-seconds="summary.durationSeconds"
         :is-saved="summary.isSaved"
+        @retry="retrySave"
       />
 
       <template v-else>
@@ -298,54 +316,30 @@ onBeforeUnmount(() => {
         </WorkoutTimer>
 
         <div class="mt-auto w-full max-w-sm pb-safe landscape:my-auto landscape:w-auto landscape:min-w-64 landscape:max-w-none landscape:shrink-0 landscape:pb-0">
-          <div
-            v-if="phase === 'ready'"
-            class="flex flex-col items-center gap-2 pb-6 landscape:pb-0"
-          >
+          <div class="flex flex-col gap-2 pb-6 landscape:pb-0">
             <UButton
               size="xl"
-              icon="i-lucide-play"
               block
-              :label="isResuming ? $t('player.resume') : $t('player.start')"
               class="min-h-12"
-              @click="start"
+              :icon="mainControl.icon"
+              :label="mainControl.label"
+              :color="mainControl.color"
+              :variant="mainControl.variant"
+              @click="mainControl.run"
             />
             <UButton
-              v-if="isResuming"
+              v-if="phase === 'ready' && isResuming"
               color="neutral"
               variant="link"
               :label="$t('player.startOver')"
               class="min-h-11"
               @click="restart"
             />
-          </div>
 
-          <div
-            v-else-if="isActive"
-            class="flex flex-col gap-2 pb-6 landscape:pb-0"
-          >
-            <UButton
-              v-if="isTimed"
-              size="xl"
-              color="neutral"
-              variant="outline"
-              block
-              class="min-h-12"
-              :icon="phase === 'paused' ? 'i-lucide-play' : 'i-lucide-pause'"
-              :label="phase === 'paused' ? $t('player.resume') : $t('player.pause')"
-              @click="togglePause"
-            />
-            <UButton
-              v-else
-              size="xl"
-              icon="i-lucide-check"
-              block
-              :label="$t('player.done')"
-              class="min-h-12"
-              @click="advance"
-            />
-
-            <div class="flex w-full gap-2">
+            <div
+              v-if="isActive"
+              class="flex w-full gap-2"
+            >
               <UButton
                 v-for="{ icon, label, run, disabled } in stepControls"
                 :key="icon"
@@ -364,31 +358,13 @@ onBeforeUnmount(() => {
       </template>
     </main>
 
-    <UModal
+    <AppConfirmDialog
       v-model:open="isStopConfirmOpen"
       :title="$t('player.stopTitle')"
-      :ui="{ content: 'shadow-none' }"
-    >
-      <template #body>
-        <p class="text-muted">
-          {{ $t('player.stopBody') }}
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :label="$t('player.keepGoing')"
-            @click="isStopConfirmOpen = false"
-          />
-          <UButton
-            color="error"
-            :label="$t('player.stopConfirm')"
-            @click="stop"
-          />
-        </div>
-      </template>
-    </UModal>
+      :description="$t('player.stopBody')"
+      :confirm-label="$t('player.stopConfirm')"
+      :cancel-label="$t('player.keepGoing')"
+      @confirm="stop"
+    />
   </div>
 </template>
