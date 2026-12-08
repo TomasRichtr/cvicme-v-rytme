@@ -65,7 +65,13 @@
     "durationLabel": "Duration (s)",
     "repsLabel": "Reps",
     "restLabel": "Rest after (s)",
-    "mode": { "timed": "Timed", "reps": "Reps" }
+    "mode": { "timed": "Timed", "reps": "Reps" },
+    "myExercises": "My exercises",
+    "saveExercise": "Save to my exercises",
+    "exerciseSaved": "Exercise saved",
+    "deleteSaved": "Delete saved exercise",
+    "savedEmpty": "No saved exercises yet.",
+    "deleteHint": "Deleting a saved exercise doesn't change workouts that already use it."
   },
   "player": {
     "cues": { "prepare": "Get ready", "start": "Start" },
@@ -104,6 +110,19 @@
     "emptyTitle": "No sessions yet",
     "emptyDescription": "Your finished and stopped workouts will show up here."
   },
+  "limits": {
+    "workouts": "Free plan: at most {count} saved workouts.",
+    "rounds": "Free plan: at most {count} rounds per workout.",
+    "items": "Free plan: at most {count} exercises per workout."
+  },
+  "upgrade": {
+    "title": "Upgrade to Pro",
+    "description": "The free plan is a great start. Pro lifts its limits for good.",
+    "benefits": { "workouts": "Unlimited saved workouts", "exercises": "Unlimited exercises per workout", "rounds": "Unlimited rounds" },
+    "price": "$2.99",
+    "priceNote": "Pay once, Pro is yours forever.",
+    "comingSoon": "Coming soon"
+  },
   "errors": {
     "emailInvalid": "Enter a valid email address",
     "passwordTooShort": "Password is too short",
@@ -116,10 +135,15 @@
     "exerciseRequired": "Add at least one exercise",
     "pickExercise": "Pick an exercise",
     "exerciseNameRequired": "Enter the exercise name",
+    "customExerciseNameTooLong": "The exercise name can have at most 60 characters.",
+    "freeMaxRounds": "Free plan: at most 3 rounds per workout.",
+    "freeMaxItems": "Free plan: at most 3 exercises per workout.",
     "generic": "Something went wrong. Please try again.",
     "retry": "Please try again.",
     "saveWorkout": "Could not save the workout",
     "deleteWorkout": "Could not delete the workout",
+    "saveExercise": "Could not save the exercise",
+    "deleteExercise": "Could not delete the exercise",
     "signInFailed": "Sign in failed",
     "signUpFailed": "Registration failed",
     "auth": {
@@ -128,7 +152,10 @@
       "PASSWORD_TOO_SHORT": "Password too short",
       "INVALID_EMAIL": "Invalid email",
       "EMAIL_NOT_VERIFIED": "Email not verified",
-      "TOO_MANY_REQUESTS": "Too many requests. Please try again later."
+      "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
+      "workouts_limit": "Free plan: at most 3 saved workouts.",
+      "custom_exercise_exists": "This exercise is already saved.",
+      "custom_exercise_limit": "You can save at most 50 own exercises."
     }
   },
   "exercises": {

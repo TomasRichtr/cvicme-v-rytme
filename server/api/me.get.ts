@@ -1,3 +1,6 @@
-import { getUser } from '~~/server/utils/auth'
+import { getUser, isProUser } from '~~/server/utils/auth'
 
-export default defineEventHandler(async event => ({ user: await getUser(event) }))
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event)
+  return { user, isPro: await isProUser(user) }
+})

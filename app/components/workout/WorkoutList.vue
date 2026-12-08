@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { FREE_MAX_WORKOUTS } from '#shared/workout/schema'
 import type { Workout } from '#shared/workout/types'
 
 const { t } = useI18n()
 const errorToast = useErrorToast()
 const { data: workouts, refresh } = await useFetch('/api/workouts')
+const isPro = await useIsPro()
 
 const list = computed(() => workouts.value ?? [])
+const isWorkoutLimitReached = computed(() => !isPro.value && list.value.length >= FREE_MAX_WORKOUTS)
 const workoutInProgress = shallowRef<Workout | null>(null)
 const workoutToDelete = shallowRef<Workout | null>(null)
 
@@ -47,9 +50,15 @@ const removeWorkout = async (): Promise<void> => {
           to="/workouts/new"
           icon="i-lucide-plus"
           :label="$t('workouts.new')"
+          :disabled="isWorkoutLimitReached"
         />
       </template>
     </AppPageHeader>
+
+    <AppUpgradeNote
+      v-if="isWorkoutLimitReached"
+      :note="$t('limits.workouts', { count: FREE_MAX_WORKOUTS })"
+    />
 
     <UAlert
       v-if="workoutInProgress"

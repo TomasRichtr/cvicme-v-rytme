@@ -40,6 +40,14 @@ and keep every session in your history.
 
 The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English; the `EN` / `CS` switcher in the header calls `setLocale`, which stores the choice in that cookie. URLs never change (`strategy: 'no_prefix'`). All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
 
+## Free plan and Pro
+
+New accounts start on the free plan: at most 3 saved workouts with 3 exercises and 3 rounds each. The API enforces the limits (constants in `shared/workout/schema.ts`) and the UI mirrors them with a note linking to `/upgrade`; a workout saved before the limit existed keeps its size but cannot grow. An account is Pro when its `plan` column is `pro` or its address is listed in `PRO_ACCOUNT_EMAILS`, which lifts all limits. Payments are not built yet — `/upgrade` describes Pro and shows the price as "Coming soon".
+
+## Saved exercises
+
+Besides the catalogue and one-off names, an account can keep its own exercises (a name plus a default mode, at most 50 per account, unique by name) in the `custom_exercise` table, managed through `/api/custom-exercises`. In the routine builder they form the "My exercises" group at the top of the exercise dropdown, marked with a user icon; a name typed into the one-off field can be saved with the star button next to it, and the "My exercises" section next to the heading lists them for deleting. A routine stores only the name (`exercise: { type: 'custom', name }`), so deleting a saved exercise never changes routines that already use it.
+
 ## Environment variables
 
 | Variable | Required | Description |
@@ -48,6 +56,7 @@ The interface is available in English and Czech. On the first visit the language
 | `BETTER_AUTH_SECRET` | yes | Random secret, e.g. `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | yes | Public URL of the app (`http://localhost:3000` locally). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | When both are set, "Continue with Google" shows on the sign-in page. |
+| `PRO_ACCOUNT_EMAILS` | no | Comma-separated e-mail addresses that get Pro without paying (case-insensitive). |
 
 ## Deploy
 

@@ -23,11 +23,15 @@ const dateTimeFormatters = useMemoize((locale: string): Intl.DateTimeFormat => n
 export const formatDateTime = (isoDate: string, locale: string): string => dateTimeFormatters(locale).format(new Date(isoDate))
 
 // Server failures carry translation keys (form validation) or stable auth error codes instead of prose.
+// Nitro nests what a handler gave `createError` under `data`; better-auth responds with the bare object.
+type ErrorPayload = { message?: unknown, code?: unknown }
+
 export const getErrorMessage = (error: unknown, fallback: string, translate: Translate): string => {
-  const { data, status } = (error as { data?: { message?: unknown, code?: unknown }, status?: unknown } | null) ?? {}
-  const code = status === 429 ? 'TOO_MANY_REQUESTS' : data?.code
-  const key = typeof code === 'string' ? `errors.auth.${code}` : data?.message
+  const { data, status } = (error as { data?: ErrorPayload & { data?: ErrorPayload | null }, status?: unknown } | null) ?? {}
+  const payload = data?.data ?? data
+  const code = status === 429 ? 'TOO_MANY_REQUESTS' : payload?.code
+  const key = typeof code === 'string' ? `errors.auth.${code}` : payload?.message
   const message = typeof key === 'string' ? translate(key) : ''
   if (message && message !== key) return message
-  return typeof data?.message === 'string' ? data.message : fallback
+  return typeof payload?.message === 'string' ? payload.message : fallback
 }

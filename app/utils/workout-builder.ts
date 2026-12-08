@@ -3,12 +3,14 @@ import { z } from 'zod'
 import { DEFAULT_EXERCISES, EXERCISE_CATEGORIES, EXERCISE_MODES, EXERCISES, getExercise } from '#shared/exercises'
 import type { ExerciseCategory, ExerciseMode } from '#shared/exercises'
 import { exerciseRefSchema, MAX_NAME_LENGTH, MAX_REPS, MAX_ROUNDS, MAX_SECONDS } from '#shared/workout/schema'
-import type { ExerciseRef, WorkoutItem, WorkoutPlan } from '#shared/workout/types'
+import type { CustomExercise, ExerciseRef, WorkoutItem, WorkoutPlan } from '#shared/workout/types'
 import type { Translate } from '~/utils/format'
 
 export const CUSTOM_EXERCISE_KEY = 'custom'
 export const DEFAULT_ROUNDS = 3
 
+const SAVED_EXERCISE_PREFIX = 'saved:'
+const SAVED_EXERCISE_ICON = 'i-lucide-user'
 const DEFAULT_EXERCISE_REF: ExerciseRef = { type: 'catalog', key: 'push-up' }
 const DEFAULT_REST_SECONDS = 60
 
@@ -34,23 +36,44 @@ export const draftPlanSchema = z.object({
 export type DraftItem = { id: string, exercise: ExerciseRef, mode: ExerciseMode, durationSeconds: number | null, targetReps: number | null, restSeconds: number | null }
 export type DraftPlan = { name: string, rounds: number | null, roundBreakSeconds: number | null, items: DraftItem[] }
 
+export const exerciseModeLabel = (mode: ExerciseMode, t: Translate): string => t(mode === 'time' ? 'builder.mode.timed' : 'builder.mode.reps')
+
 const toCategoryOptions = (category: ExerciseCategory, t: Translate): SelectItem[] => [
   { type: 'label', label: t(`exercises.categories.${category}`) },
-  ...EXERCISES.filter(exercise => exercise.category === category).map(({ key, mode }) => ({ label: t(`exercises.${key}.name`), value: key, description: t(`builder.mode.${mode}`) }))
+  ...EXERCISES.filter(exercise => exercise.category === category).map(({ key, mode }) => ({ label: t(`exercises.${key}.name`), value: key, description: exerciseModeLabel(mode, t) }))
 ]
 
-export const exerciseOptions = (t: Translate): SelectItem[][] => [
+const savedExerciseValue = (id: string): string => `${SAVED_EXERCISE_PREFIX}${id}`
+
+export const savedExerciseIcon = (value: string): string | undefined => (value.startsWith(SAVED_EXERCISE_PREFIX) ? SAVED_EXERCISE_ICON : undefined)
+
+const toSavedOptions = (saved: readonly CustomExercise[], t: Translate): SelectItem[] => [
+  { type: 'label', label: t('builder.myExercises') },
+  ...saved.map(({ id, name, mode }) => ({ label: name, value: savedExerciseValue(id), icon: SAVED_EXERCISE_ICON, description: exerciseModeLabel(mode, t) }))
+]
+
+export const exerciseOptions = (saved: readonly CustomExercise[], t: Translate): SelectItem[][] => [
+  ...(saved.length > 0 ? [toSavedOptions(saved, t)] : []),
   [{ type: 'label', label: t('exercises.custom') }, { label: t('exercises.customOption'), value: CUSTOM_EXERCISE_KEY, icon: 'i-lucide-pen-line' }],
   ...(Object.keys(EXERCISE_CATEGORIES) as ExerciseCategory[]).map(category => toCategoryOptions(category, t))
 ]
 
 export const modeOptions = (t: Translate): RadioGroupItem[] => [{ label: t('builder.mode.timed'), value: 'time' }, { label: t('builder.mode.reps'), value: 'reps' }]
 
-export const exercisePatchFor = (option: unknown): Partial<DraftItem> => {
+export const exercisePatchFor = (option: unknown, saved: readonly CustomExercise[]): Partial<DraftItem> => {
   if (typeof option !== 'string') return {}
   const exercise = getExercise(option)
-  if (!exercise) return { exercise: { type: 'custom', name: '' } }
-  return { exercise: { type: 'catalog', key: option }, mode: exercise.mode }
+  if (exercise) return { exercise: { type: 'catalog', key: option }, mode: exercise.mode }
+  const savedExercise = saved.find(({ id }) => savedExerciseValue(id) === option)
+  if (savedExercise) return { exercise: { type: 'custom', name: savedExercise.name }, mode: savedExercise.mode }
+  return { exercise: { type: 'custom', name: '' } }
+}
+
+// Routines store a custom exercise by name, so a matching name is the same saved exercise.
+export const selectedExerciseValue = (exercise: ExerciseRef, saved: readonly CustomExercise[]): string => {
+  if (exercise.type === 'catalog') return exercise.key
+  const match = saved.find(({ name }) => name === exercise.name.trim())
+  return match ? savedExerciseValue(match.id) : CUSTOM_EXERCISE_KEY
 }
 
 export const createDraftItem = (item?: WorkoutItem): DraftItem => ({

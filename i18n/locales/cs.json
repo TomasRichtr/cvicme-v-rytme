@@ -65,7 +65,13 @@
     "durationLabel": "Délka (s)",
     "repsLabel": "Opakování",
     "restLabel": "Pauza po cviku (s)",
-    "mode": { "timed": "Na čas", "reps": "Na opakování" }
+    "mode": { "timed": "Na čas", "reps": "Na opakování" },
+    "myExercises": "Moje cviky",
+    "saveExercise": "Uložit do mých cviků",
+    "exerciseSaved": "Cvik byl uložen",
+    "deleteSaved": "Smazat cvik",
+    "savedEmpty": "Zatím nemáte uložené žádné cviky.",
+    "deleteHint": "Smazání uloženého cviku nezmění tréninky, které ho už používají."
   },
   "player": {
     "cues": { "prepare": "Připrav se", "start": "Start" },
@@ -104,6 +110,19 @@
     "emptyTitle": "Zatím žádné záznamy",
     "emptyDescription": "Dokončené i předčasně ukončené tréninky se zobrazí zde."
   },
+  "limits": {
+    "workouts": "Bezplatný plán: maximální počet uložených tréninků je {count}.",
+    "rounds": "Bezplatný plán: maximální počet kol na trénink je {count}.",
+    "items": "Bezplatný plán: maximální počet cviků v tréninku je {count}."
+  },
+  "upgrade": {
+    "title": "Přejít na Pro",
+    "description": "Bezplatný plán na začátek stačí. Pro jeho limity ruší jednou pro vždy.",
+    "benefits": { "workouts": "Neomezeně uložených tréninků", "exercises": "Neomezeně cviků v tréninku", "rounds": "Neomezeně kol" },
+    "price": "$2.99",
+    "priceNote": "Jednorázová platba, Pro zůstane váš navždy.",
+    "comingSoon": "Již brzy"
+  },
   "errors": {
     "emailInvalid": "Zadejte platnou e-mailovou adresu",
     "passwordTooShort": "Heslo je příliš krátké",
@@ -116,10 +135,15 @@
     "exerciseRequired": "Přidejte alespoň jeden cvik",
     "pickExercise": "Vyberte cvik",
     "exerciseNameRequired": "Zadejte název cviku",
+    "customExerciseNameTooLong": "Název cviku může mít maximálně 60 znaků.",
+    "freeMaxRounds": "Bezplatný plán: maximální počet kol na trénink je 3.",
+    "freeMaxItems": "Bezplatný plán: maximální počet cviků v tréninku je 3.",
     "generic": "Něco se pokazilo. Zkuste to znovu.",
     "retry": "Zkuste to znovu.",
     "saveWorkout": "Trénink se nepodařilo uložit",
     "deleteWorkout": "Trénink se nepodařilo smazat",
+    "saveExercise": "Cvik se nepodařilo uložit",
+    "deleteExercise": "Cvik se nepodařilo smazat",
     "signInFailed": "Přihlášení se nezdařilo",
     "signUpFailed": "Registrace se nezdařila",
     "auth": {
@@ -128,7 +152,10 @@
       "PASSWORD_TOO_SHORT": "Heslo je příliš krátké",
       "INVALID_EMAIL": "Neplatný e-mail",
       "EMAIL_NOT_VERIFIED": "E-mail není ověřen",
-      "TOO_MANY_REQUESTS": "Příliš mnoho požadavků. Zkuste to prosím později."
+      "TOO_MANY_REQUESTS": "Příliš mnoho požadavků. Zkuste to prosím později.",
+      "workouts_limit": "Bezplatný plán: maximální počet uložených tréninků je 3.",
+      "custom_exercise_exists": "Tento cvik už máte uložený.",
+      "custom_exercise_limit": "Můžete uložit maximálně 50 vlastních cviků."
     }
   },
   "exercises": {

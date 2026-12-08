@@ -1,5 +1,6 @@
+import type { ExerciseMode } from '../../shared/exercises'
 import type { WorkoutItem } from '../../shared/workout/types'
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -7,6 +8,7 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  plan: text('plan').notNull().default('free'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date())
 })
@@ -79,6 +81,19 @@ export const workoutSessions = pgTable('workout_session', {
   finishedAt: timestamp('finished_at', { withTimezone: true }),
   completedRounds: integer('completed_rounds').notNull().default(0)
 })
+
+// Routines reference a saved exercise by name only, so deleting a row never breaks them.
+export const customExercise = pgTable(
+  'custom_exercise',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    mode: text('mode').notNull().$type<ExerciseMode>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  table => [uniqueIndex('custom_exercise_user_id_name_unique').on(table.userId, table.name)]
+)
 
 export const rateLimit = pgTable('rateLimit', {
   id: text('id').primaryKey(),

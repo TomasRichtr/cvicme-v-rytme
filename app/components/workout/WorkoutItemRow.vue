@@ -2,18 +2,20 @@
 import type { RadioGroupItem, SelectItem } from '@nuxt/ui'
 import type { ExerciseMode } from '#shared/exercises'
 import { MAX_REPS, MAX_SECONDS } from '#shared/workout/schema'
+import type { CustomExercise } from '#shared/workout/types'
 import type { DraftItem } from '~/utils/workout-builder'
 
-const props = defineProps<{ item: DraftItem, name: string }>()
-const emit = defineEmits<{ patch: [patch: Partial<DraftItem>] }>()
+const props = defineProps<{ item: DraftItem, name: string, saved: CustomExercise[], isSaving: boolean }>()
+const emit = defineEmits<{ patch: [patch: Partial<DraftItem>], save: [] }>()
 
 const { t } = useI18n()
-const exerciseItems = computed<SelectItem[][]>(() => exerciseOptions(t))
+const exerciseItems = computed<SelectItem[][]>(() => exerciseOptions(props.saved, t))
 const modeItems = computed<RadioGroupItem[]>(() => modeOptions(t))
 
 const isCustom = computed(() => props.item.exercise.type === 'custom')
-const selectedKey = computed(() => (props.item.exercise.type === 'custom' ? CUSTOM_EXERCISE_KEY : props.item.exercise.key))
+const selectedKey = computed(() => selectedExerciseValue(props.item.exercise, props.saved))
 const customName = computed(() => (props.item.exercise.type === 'custom' ? props.item.exercise.name : ''))
+const canSave = computed(() => selectedKey.value === CUSTOM_EXERCISE_KEY && customName.value.trim() !== '')
 </script>
 
 <template>
@@ -28,8 +30,9 @@ const customName = computed(() => (props.item.exercise.type === 'custom' ? props
         value-key="value"
         searchable
         :placeholder="$t('builder.exercisePlaceholder')"
+        :leading-icon="savedExerciseIcon(selectedKey)"
         class="w-full"
-        @update:model-value="emit('patch', exercisePatchFor($event))"
+        @update:model-value="emit('patch', exercisePatchFor($event, saved))"
       />
     </UFormField>
 
@@ -38,12 +41,27 @@ const customName = computed(() => (props.item.exercise.type === 'custom' ? props
       :name="`${name}.exercise.name`"
       :label="$t('builder.customNameLabel')"
     >
-      <UInput
-        :model-value="customName"
-        :placeholder="$t('builder.customNamePlaceholder')"
-        class="w-full"
-        @update:model-value="emit('patch', { exercise: { type: 'custom', name: String($event) } })"
-      />
+      <div class="flex w-full items-center gap-2">
+        <UInput
+          :model-value="customName"
+          :placeholder="$t('builder.customNamePlaceholder')"
+          class="w-full"
+          @update:model-value="emit('patch', { exercise: { type: 'custom', name: String($event) } })"
+        />
+        <UTooltip
+          v-if="canSave"
+          :text="$t('builder.saveExercise')"
+        >
+          <UButton
+            icon="i-lucide-star"
+            color="neutral"
+            variant="ghost"
+            :aria-label="$t('builder.saveExercise')"
+            :loading="isSaving"
+            @click="emit('save')"
+          />
+        </UTooltip>
+      </div>
     </UFormField>
 
     <URadioGroup
