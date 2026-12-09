@@ -99,9 +99,10 @@ test('tags a routine and shows the tags on the list', async ({ page, request }) 
   })
 })
 
-test('focuses the first invalid field and reports a routine without timed exercises', async ({ page }) => {
+test('focuses the first invalid field and estimates a routine without timed exercises', async ({ page }) => {
   await visit(page, '/workouts/new')
-  await expect(page.getByText('No timed exercises').filter({ visible: true })).toBeVisible()
+  // A repetition is estimated at 3 seconds: the default routine is 10 + 3 rounds × 10 repetitions × 3 seconds.
+  await expect(page.getByText('1 min 40 s').filter({ visible: true })).toBeVisible()
   await page.getByRole('button', { name: 'Save workout' }).click()
   await expect(page.getByText('Give your workout a name')).toBeVisible()
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused()

@@ -24,6 +24,7 @@ useHead({
   meta: metas,
   link: [
     { rel: 'icon', type: 'image/png', href: '/pwa-192x192.png' },
+    { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
     { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
   ]
 })

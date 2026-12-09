@@ -29,7 +29,6 @@ const itemDetail = (item: WorkoutItem): string => {
         {{ plan.name }}
       </h2>
       <UBadge
-        v-if="hasTimedSteps(plan)"
         color="neutral"
         variant="subtle"
         icon="i-lucide-clock"

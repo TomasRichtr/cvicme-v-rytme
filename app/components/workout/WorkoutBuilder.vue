@@ -32,7 +32,7 @@ const form = reactive<DraftPlan>({
 
 const plan = computed(() => toWorkoutPlan(form))
 const estimatedSeconds = computed(() => estimateDurationSeconds(plan.value))
-const totalLabel = computed(() => (hasTimedSteps(plan.value) ? formatDuration(estimatedSeconds.value, t) : t('builder.untimed')))
+const totalLabel = computed(() => formatDuration(estimatedSeconds.value, t))
 const saveLabel = computed(() => (isSaving.value ? t('builder.saving') : t('builder.save')))
 const isRoundsLocked = computed(() => !isPro.value && (form.rounds ?? 0) >= limits.value.maxRounds)
 const isItemsLocked = computed(() => !isPro.value && form.items.length >= limits.value.maxItems)

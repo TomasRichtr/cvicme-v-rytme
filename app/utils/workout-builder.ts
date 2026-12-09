@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { DEFAULT_EXERCISES, EXERCISE_CATEGORIES, EXERCISE_MODES, EXERCISES, getExercise } from '#shared/exercises'
 import type { ExerciseCategory, ExerciseMode } from '#shared/exercises'
 import { exerciseRefSchema, MAX_NAME_LENGTH, MAX_REPS, MAX_ROUNDS, MAX_SECONDS, tagNamesSchema } from '#shared/workout/schema'
-import type { CustomExercise, ExerciseRef, WorkoutItem, WorkoutPlan, WorkoutPlanInput } from '#shared/workout/types'
+import type { CustomExercise, ExerciseRef, WorkoutItem, WorkoutPlanInput } from '#shared/workout/types'
 import type { Translate } from '~/utils/format'
 
 export const CUSTOM_EXERCISE_KEY = 'custom'
@@ -38,9 +38,6 @@ export type DraftItem = { id: string, exercise: ExerciseRef, mode: ExerciseMode,
 export type DraftPlan = { name: string, rounds: number | null, roundBreakSeconds: number | null, items: DraftItem[], tags: string[] }
 
 export const exerciseModeLabel = (mode: ExerciseMode, t: Translate): string => t(mode === 'time' ? 'builder.mode.timed' : 'builder.mode.reps')
-
-// Only rests and the countdown would be timed in a routine without a timed exercise, so no total is shown for it.
-export const hasTimedSteps = (plan: Pick<WorkoutPlan, 'items'>): boolean => plan.items.some(({ mode }) => mode === 'time')
 
 export type ExerciseOption = { type?: 'label', label?: string, description?: string, icon?: string, value?: string }
 

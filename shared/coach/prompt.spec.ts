@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { SECONDS_PER_REP } from '../workout/timeline'
 import { parseKnowledgeFile, selectKnowledge } from './knowledge'
 import { buildCoachPrompt } from './prompt'
 import { DEFAULT_COACH_FORM } from './schema'
@@ -65,6 +66,9 @@ describe('buildCoachPrompt', () => {
     expect(system.indexOf('- push-up | reps | Upper body – push')).toBeGreaterThan(0)
     expect(system).toContain('- Farmer carry | time')
     expect(system).not.toContain('| updated:')
+    // A routine is sized the way the app estimates it: the rule sits in the notes and beside the session length.
+    expect(system).toContain(`count a rep exercise as ${SECONDS_PER_REP} seconds per rep`)
+    expect(user).toContain(`- Sizing a routine to the session length: count a rep exercise as ${SECONDS_PER_REP} seconds per rep`)
     expect(user.indexOf('## Limits for this plan')).toBeLessThan(user.indexOf('## The request'))
     expect(user).toContain('- Routines in the answer: exactly 1')
     expect(user).toContain('- Each routine: 1 to 3 exercises, 1 to 3 rounds, 0 to 5 tags')

@@ -1,5 +1,6 @@
 import { EXERCISE_CATEGORIES } from '../exercises'
 import { getPlanLimits, MAX_TAGS_PER_WORKOUT } from '../workout/schema'
+import { SECONDS_PER_REP } from '../workout/timeline'
 import type { CustomExercise } from '../workout/types'
 import { offeredExercises } from './plan'
 import type { CoachEquipment, CoachForm, CoachLocale } from './schema'
@@ -49,6 +50,7 @@ const userSections = (input: CoachPromptInput): string[] => {
       `- Level: ${form.level}`,
       `- Days per week: ${form.daysPerWeek}`,
       `- Session length: ${form.sessionMinutes} minutes`,
+      `- Sizing a routine to the session length: count a rep exercise as ${SECONDS_PER_REP} seconds per rep`,
       `- Equipment: ${EQUIPMENT[form.equipment]}`,
       `- Limitations: ${limitations.length === 0 ? 'none' : `${limitations.join(', ')} (follow the notes on limitations)`}`,
       `- Scope: ${form.scope === 'routine' ? 'one routine' : 'a program of routines that share one program tag'}`,

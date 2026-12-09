@@ -72,7 +72,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
     >
       <UAvatar
         :text="initials"
-        size="2xs"
+        size="xs"
       />
       <span class="hidden max-w-32 truncate lg:inline">{{ user.name }}</span>
       <UIcon
