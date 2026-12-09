@@ -13,13 +13,15 @@ const emit = defineEmits<{ submit: [form: CoachForm] }>()
 const { t } = useI18n()
 // The answers stay while the page shows a plan, so "New plan" starts from them again.
 const form = reactive<CoachForm>({ ...DEFAULT_COACH_FORM, limitations: [...DEFAULT_COACH_FORM.limitations] })
+const isPro = await useIsPro()
 
 const choices = <T extends string>(values: readonly T[], group: string): { label: string, value: T }[] => values.map(value => ({ label: t(`coach.form.${group}.${value}`), value }))
 
 const goals = computed<RadioGroupItem[]>(() => choices(COACH_GOALS, 'goals'))
 const levels = computed<RadioGroupItem[]>(() => choices(COACH_LEVELS, 'levels'))
 const equipment = computed<RadioGroupItem[]>(() => choices(COACH_EQUIPMENT, 'equipment'))
-const scopes = computed<RadioGroupItem[]>(() => choices(COACH_SCOPES, 'scopes'))
+// Pro may train every day of the week, so its program promises more routines than the free plan's three.
+const scopes = computed<RadioGroupItem[]>(() => choices(COACH_SCOPES, 'scopes').map(item => (item.value === 'plan' && isPro.value ? { ...item, label: t('coach.form.scopes.planPro') } : item)))
 const limitations = computed<CheckboxGroupItem[]>(() => choices(COACH_LIMITATION_OPTIONS, 'limitations'))
 const days = computed<RadioGroupItem[]>(() => Array.from({ length: 7 }, (_, index) => ({ label: String(index + 1), value: index + 1 })))
 const minutes = computed<RadioGroupItem[]>(() => COACH_SESSION_MINUTES.map(value => ({ label: formatDuration(value * 60, t), value })))

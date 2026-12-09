@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SECONDS_PER_REP } from '../workout/timeline'
 import { parseKnowledgeFile, selectKnowledge } from './knowledge'
+import { MAX_COACH_ROUTINES_PRO } from './plan'
 import { buildCoachPrompt } from './prompt'
 import { DEFAULT_COACH_FORM } from './schema'
 import type { CoachForm } from './schema'
@@ -81,14 +82,15 @@ describe('buildCoachPrompt', () => {
       form: { ...DEFAULT_COACH_FORM, goal: 'lose-fat', level: 'advanced', daysPerWeek: 5, sessionMinutes: 45, equipment: 'basic', limitations: ['knee', 'wrist'], scope: 'plan' },
       locale: 'cs',
       isPro: true,
-      maxRoutines: 3,
+      maxRoutines: 5,
       notes: [],
       customExercises: []
     })
     expect(system).toContain('- pull-up | reps | With equipment')
     expect(system).toContain('(none)')
     expect(user).toContain('- Account: Pro')
-    expect(user).toContain('- Routines in the answer: 1 to 3')
+    // One routine per training day.
+    expect(user).toContain('- Routines in the answer: 1 to 5')
     expect(user).toContain('- Each routine: 1 to 50 exercises, 1 to 50 rounds, 0 to 5 tags')
     expect(user).toContain('- Goal: lose-fat')
     expect(user).toContain('- Days per week: 5')
@@ -97,6 +99,13 @@ describe('buildCoachPrompt', () => {
     expect(user).toContain('- Limitations: knee, wrist (follow the notes on limitations)')
     expect(user).toContain('- Scope: a program of routines that share one program tag')
     expect(user).toContain('- Language of routine names, tags and the note: Czech')
+  })
+
+  it('states the cap of the account: 3 routines on a free account, 7 on Pro', () => {
+    // A program for every day of the week, on an account that can save as much as it is offered.
+    const input = { form: { ...DEFAULT_COACH_FORM, scope: 'plan' as const, daysPerWeek: 7 }, locale: 'en' as const, maxRoutines: MAX_COACH_ROUTINES_PRO, notes: [], customExercises: [] }
+    expect(buildCoachPrompt({ ...input, isPro: true }).user).toContain('- Routines in the answer: 1 to 7')
+    expect(buildCoachPrompt({ ...input, isPro: false }).user).toContain('- Routines in the answer: 1 to 3')
   })
 
   it('offers no exercise that needs equipment to someone without any', () => {

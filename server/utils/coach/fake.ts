@@ -1,6 +1,6 @@
 import { getExercise } from '#shared/exercises'
-import { COACH_MAX_ROUTINES } from '#shared/coach/schema'
 import type { CoachForm, CoachLocale } from '#shared/coach/schema'
+import { maxCoachRoutines } from '#shared/coach/plan'
 import type { CoachModelOutput } from '#shared/coach/plan'
 import { getPlanLimits } from '#shared/workout/schema'
 
@@ -24,7 +24,7 @@ const COPY = {
 export const fakeCoachOutput = (form: CoachForm, isPro: boolean, maxRoutines: number, locale: CoachLocale): CoachModelOutput => {
   const copy = COPY[locale]
   const { maxRounds, maxItems } = getPlanLimits(isPro)
-  const count = Math.max(1, Math.min(form.scope === 'routine' ? 1 : COACH_MAX_ROUTINES, maxRoutines, form.daysPerWeek))
+  const count = Math.max(1, Math.min(form.scope === 'routine' ? 1 : maxCoachRoutines(isPro), maxRoutines, form.daysPerWeek))
   const items = (BY_GOAL[form.goal] ?? []).slice(0, maxItems).map((key): ModelItem => {
     const mode = getExercise(key)?.mode ?? 'time'
     return { exercise: { type: 'catalog', key }, mode, durationSeconds: mode === 'time' ? 30 : null, targetReps: mode === 'reps' ? 10 : null, restSeconds: 20 }

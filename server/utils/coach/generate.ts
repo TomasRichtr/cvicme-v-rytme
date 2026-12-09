@@ -13,7 +13,7 @@ export type CoachGeneration = Readonly<{
   form: CoachForm
   locale: CoachLocale
   isPro: boolean
-  // How many routines the account can still save; the answer may not hold more.
+  // What the request allows before the plan's cap (`maxCoachRoutines`): one routine per training day for a program, and what a free account can still save.
   maxRoutines: number
   customExercises: readonly CustomExercise[]
 }>

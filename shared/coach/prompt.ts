@@ -2,7 +2,7 @@ import { EXERCISE_CATEGORIES } from '../exercises'
 import { getPlanLimits, MAX_TAGS_PER_WORKOUT } from '../workout/schema'
 import { SECONDS_PER_REP } from '../workout/timeline'
 import type { CustomExercise } from '../workout/types'
-import { offeredExercises } from './plan'
+import { maxCoachRoutines, offeredExercises } from './plan'
 import type { CoachEquipment, CoachForm, CoachLocale } from './schema'
 
 // `notes` are the knowledge files that apply to the form, in order: the rules first.
@@ -42,7 +42,7 @@ const userSections = (input: CoachPromptInput): string[] => {
   return [
     section('Limits for this plan', [
       `- Account: ${isPro ? 'Pro' : 'free plan'}`,
-      `- Routines in the answer: ${form.scope === 'routine' ? 'exactly 1' : `1 to ${input.maxRoutines}`}`,
+      `- Routines in the answer: ${form.scope === 'routine' ? 'exactly 1' : `1 to ${Math.min(maxCoachRoutines(isPro), input.maxRoutines)}`}`,
       `- Each routine: 1 to ${maxItems} exercises, 1 to ${maxRounds} rounds, 0 to ${MAX_TAGS_PER_WORKOUT} tags`
     ]),
     section('The request', [

@@ -178,7 +178,7 @@
       "levels": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
       "equipment": { "none": "No equipment", "basic": "Bar, bands or dumbbells", "gym": "Gym" },
       "limitations": { "knee": "Knee", "lower-back": "Lower back", "shoulder": "Shoulder", "wrist": "Wrist", "ankle": "Ankle", "none": "None" },
-      "scopes": { "routine": "One routine", "plan": "A program of 1–3 routines" }
+      "scopes": { "routine": "One routine", "plan": "A program of 1–3 routines", "planPro": "A program of up to 7 routines" }
     }
   },
   "errors": {

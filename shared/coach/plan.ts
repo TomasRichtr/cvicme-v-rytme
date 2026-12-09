@@ -3,7 +3,7 @@ import type { Exercise } from '../exercises'
 import { getPlanLimits, MAX_NAME_LENGTH, MAX_REPS, MAX_SECONDS, tagNamesSchema } from '../workout/schema'
 import type { CustomExercise, WorkoutItem, WorkoutPlanInput } from '../workout/types'
 import { z } from 'zod'
-import { COACH_MAX_ROUTINES, COACH_NOTE_MAX_LENGTH } from './schema'
+import { COACH_NOTE_MAX_LENGTH } from './schema'
 import type { CoachEquipment, CoachScope } from './schema'
 
 type PlanLimits = ReturnType<typeof getPlanLimits>
@@ -15,7 +15,7 @@ export type CoachPlan = Readonly<{ routines: readonly WorkoutPlanInput[], note: 
 export type PlanConstraints = Readonly<{
   scope: CoachScope
   isPro: boolean
-  // How many routines the account can still save.
+  // What the request allows before the plan's cap (`maxCoachRoutines`): one routine per training day for a program, and what a free account can still save.
   maxRoutines: number
   // The catalogue keys the model was offered.
   catalogKeys: readonly string[]
@@ -28,6 +28,11 @@ const CATALOG_KEYS = EXERCISES.map(({ key }) => key) as [string, ...string[]]
 
 // Without equipment nothing from "With equipment" is offered. The basic set (a pull-up bar, bands, dumbbells) reaches the whole catalogue.
 export const offeredExercises = (equipment: CoachEquipment): readonly Exercise[] => (equipment === 'none' ? EXERCISES.filter(({ category }) => category !== 'equipment') : EXERCISES)
+
+// The most routines one answer may hold: three on the free plan, and on Pro one per training day.
+export const MAX_COACH_ROUTINES_FREE = 3
+export const MAX_COACH_ROUTINES_PRO = 7
+export const maxCoachRoutines = (isPro: boolean): number => (isPro ? MAX_COACH_ROUTINES_PRO : MAX_COACH_ROUTINES_FREE)
 
 // The shape the model fills in. Every field is required or nullable, as strict JSON output demands. Ranges, limits and
 // catalogue rules are left to `parseCoachOutput`, which can tell the model what to fix.
@@ -53,7 +58,7 @@ const modelRoutineSchema = z.strictObject({
 })
 
 export const coachModelOutputSchema = z.strictObject({
-  routines: z.array(modelRoutineSchema).min(1).max(COACH_MAX_ROUTINES),
+  routines: z.array(modelRoutineSchema).min(1).max(MAX_COACH_ROUTINES_PRO),
   note: z.string()
 })
 
@@ -169,7 +174,9 @@ export const parseCoachOutput = (raw: unknown, constraints: PlanConstraints): Co
   const limits = getPlanLimits(constraints.isPro)
   const modelRoutines = parsed.data.routines
   const problems = modelRoutines.flatMap((routine, index) => routineProblems(routine, index, constraints, limits))
-  if (modelRoutines.length > constraints.maxRoutines) problems.unshift(`this account can save at most ${counted('routine', constraints.maxRoutines)}`)
+  // The plan's cap holds whatever the request promised.
+  const maxRoutines = Math.min(maxCoachRoutines(constraints.isPro), constraints.maxRoutines)
+  if (modelRoutines.length > maxRoutines) problems.unshift(`the answer may hold at most ${counted('routine', maxRoutines)}`)
   const routines = modelRoutines.map(toPlanInput)
   // Routines of a program share one tag, so the list can show them together; a lone routine needs none.
   if (constraints.scope === 'plan' && routines.length > 1 && !programTag(routines)) problems.push('a program needs one tag that every routine repeats in "tags"')

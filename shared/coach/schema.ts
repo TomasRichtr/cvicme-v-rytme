@@ -2,8 +2,6 @@ import { z } from 'zod'
 
 // Free accounts get this many Coach plans in seven days; Pro has no limit.
 export const FREE_COACH_PROMPTS_PER_WEEK = 3
-// A program holds at most this many routines.
-export const COACH_MAX_ROUTINES = 3
 // The note is one or two sentences; anything longer from the model is cut.
 export const COACH_NOTE_MAX_LENGTH = 500
 

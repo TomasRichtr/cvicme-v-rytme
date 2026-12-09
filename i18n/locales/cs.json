@@ -178,7 +178,7 @@
       "levels": { "beginner": "Začátečník", "intermediate": "Středně pokročilý", "advanced": "Pokročilý" },
       "equipment": { "none": "Bez vybavení", "basic": "Tyč, gumičky nebo činky", "gym": "Posilovna" },
       "limitations": { "knee": "Koleno", "lower-back": "Dolní část zad", "shoulder": "Rameno", "wrist": "Zápěstí", "ankle": "Kotník", "none": "Žádné" },
-      "scopes": { "routine": "Jeden trénink", "plan": "Program o 1–3 trénincích" }
+      "scopes": { "routine": "Jeden trénink", "plan": "Program o 1–3 trénincích", "planPro": "Program o až 7 trénincích" }
     }
   },
   "errors": {

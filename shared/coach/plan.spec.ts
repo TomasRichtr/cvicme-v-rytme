@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { workoutPlanSchema } from '../workout/schema'
 import type { CustomExercise } from '../workout/types'
-import { coachModelOutputJsonSchema, coachModelOutputSchema, offeredExercises, parseCoachOutput, programTag } from './plan'
+import { coachModelOutputJsonSchema, coachModelOutputSchema, MAX_COACH_ROUTINES_FREE, MAX_COACH_ROUTINES_PRO, offeredExercises, parseCoachOutput, programTag } from './plan'
 import type { CoachModelOutput, CoachPlanResult, PlanConstraints } from './plan'
 
 type ModelRoutine = CoachModelOutput['routines'][number]
@@ -9,7 +9,8 @@ type ModelItem = ModelRoutine['items'][number]
 
 const customExercises: CustomExercise[] = [{ id: '1', name: 'Farmer carry', mode: 'time' }]
 const free: PlanConstraints = { scope: 'routine', isPro: false, maxRoutines: 1, catalogKeys: offeredExercises('none').map(({ key }) => key), customExercises }
-const pro: PlanConstraints = { ...free, isPro: true, maxRoutines: 3, scope: 'plan' }
+// A Pro account asking for a program for every day of the week.
+const pro: PlanConstraints = { ...free, isPro: true, maxRoutines: MAX_COACH_ROUTINES_PRO, scope: 'plan' }
 
 const reps = (key: string, targetReps = 10): ModelItem => ({ exercise: { type: 'catalog', key }, mode: 'reps', durationSeconds: null, targetReps, restSeconds: 30 })
 const time = (key: string, durationSeconds = 30): ModelItem => ({ exercise: { type: 'catalog', key }, mode: 'time', durationSeconds, targetReps: null, restSeconds: 30 })
@@ -46,7 +47,7 @@ describe('coachModelOutputSchema', () => {
     expect(text).toContain('"enum":["push-up","wall-push-up"')
     expect(text).toContain('"const":"catalog"')
     expect(text).toContain('"const":"custom"')
-    expect(text).toContain('"minItems":1,"maxItems":3')
+    expect(text).toContain('"minItems":1,"maxItems":7')
   })
 
   it('takes null for the unused number and leaves limits to the rules', () => {
@@ -119,8 +120,20 @@ describe('parseCoachOutput', () => {
     const four = [reps('squat'), reps('push-up'), time('plank'), time('crab-walk')]
     expect(problemsOf(answer(routine(four)), free)).toEqual(['routine 1: items must hold between 1 and 3 exercises'])
     expect(problemsOf(answer(routine([reps('squat')], { rounds: 4 })), free)).toEqual(['routine 1: rounds must be between 1 and 3'])
-    expect(problemsOf(answer(routine([reps('squat')]), routine([time('plank')])), free)).toEqual(['this account can save at most 1 routine'])
+    expect(problemsOf(answer(routine([reps('squat')]), routine([time('plank')])), free)).toEqual(['the answer may hold at most 1 routine'])
     expect(problemsOf(answer(routine([reps('squat')]), routine([time('plank')])), { ...free, maxRoutines: 2 })).toEqual([])
+  })
+
+  it('caps an answer at 3 routines on a free account and 7 on Pro, whatever the request allows', () => {
+    const program = (count: number): CoachModelOutput => answer(...Array.from({ length: count }, (_, index) => routine([reps('squat')], { name: `Day ${index + 1}`, tags: ['Program'] })))
+    expect(problemsOf(program(MAX_COACH_ROUTINES_PRO), pro)).toEqual([])
+    // Seven days a week do not lift the free plan's cap.
+    const freeWeek = { ...pro, isPro: false }
+    expect(problemsOf(program(MAX_COACH_ROUTINES_FREE), freeWeek)).toEqual([])
+    expect(problemsOf(program(4), freeWeek)).toEqual(['the answer may hold at most 3 routines'])
+    // The schema takes the most any plan allows; a larger answer never reaches the rules.
+    expect(coachModelOutputSchema.safeParse(program(MAX_COACH_ROUTINES_PRO)).success).toBe(true)
+    expect(problemsOf(program(MAX_COACH_ROUTINES_PRO + 1), pro)).toEqual(['routines: has too many items'])
   })
 
   it('lets Pro go up to the app maximums', () => {
