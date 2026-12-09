@@ -1,4 +1,4 @@
-# Cvičme v rytmu
+# Gradus
 
 Interval workout timer you install on your phone as a PWA. Build routines from a
 catalogue of bodyweight exercises (timed or rep-based, with rest after each one and a

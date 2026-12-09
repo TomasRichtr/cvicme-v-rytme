@@ -71,8 +71,8 @@ export default defineNuxtConfig({
   pwa: {
     registerType: 'autoUpdate',
     manifest: {
-      name: 'Cvičme v rytmu',
-      short_name: 'Cvičme',
+      name: 'Gradus',
+      short_name: 'Gradus',
       description: 'Interval workout timer: build exercise and rest rounds, then let rhythm guide you.',
       lang: 'en',
       theme_color: '#116B66',

@@ -17,7 +17,7 @@ web
 
 ## Product Purpose
 
-Cvičme v rytmu ("Let's exercise in rhythm") is an interval workout timer. A user builds a routine from exercises (timed or rep-based), each followed by a rest, repeated for a number of rounds with an optional longer break between rounds. During the run the app counts down, beeps and speaks cues, and every finished or stopped session is saved to history.
+Gradus is an interval workout timer. A user builds a routine from exercises (timed or rep-based), each followed by a rest, repeated for a number of rounds with an optional longer break between rounds. During the run the app counts down, beeps and speaks cues, and every finished or stopped session is saved to history.
 
 It exists so that during a workout nobody has to count, remember what comes next or look at a stopwatch: the app keeps the rhythm.
 
@@ -75,7 +75,7 @@ Open decisions (not decided by this document):
 
 ## Brand Commitments
 
-- Name: Cvičme v rytmu, short name Cvičme. Keep.
+- Name: Gradus (full and short name).
 - Brand mark in the app: the `timer-reset` icon from Lucide.
 - Voice: short, plain, second person, encouraging without hype ("Keep going", "Workout complete").
 - Current palette: orange primary, teal secondary, zinc neutral. It is the baseline to build on, not a contract; if the palette is re-rolled, the PWA icons and manifest colours change with it.

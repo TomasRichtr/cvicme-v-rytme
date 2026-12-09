@@ -9,7 +9,7 @@
     "theme": { "label": "Theme", "options": { "system": "Auto", "light": "Light", "dark": "Dark" }, "followSystem": "Follow system theme", "light": "Light theme", "dark": "Dark theme" }
   },
   "nav": {
-    "home": "Cvičme v rytmu – workouts",
+    "home": "Gradus – workouts",
     "workouts": "Workouts",
     "history": "History",
     "primary": "Main navigation",

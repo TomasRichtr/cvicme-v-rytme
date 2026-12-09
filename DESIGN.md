@@ -1,5 +1,5 @@
 ---
-name: Cvičme v rytmu
+name: Gradus
 description: Interval workout timer that keeps the rhythm, on a phone at arm's length and at a desk in between.
 colors:
   primary: "#116B66"
@@ -117,7 +117,7 @@ components:
     padding: "2px 8px"
 ---
 
-# Design System: Cvičme v rytmu
+# Design System: Gradus
 
 ## Overview
 

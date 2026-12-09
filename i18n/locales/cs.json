@@ -9,7 +9,7 @@
     "theme": { "label": "Motiv", "options": { "system": "Systém", "light": "Světlý", "dark": "Tmavý" }, "followSystem": "Podle systému", "light": "Světlý motiv", "dark": "Tmavý motiv" }
   },
   "nav": {
-    "home": "Cvičme v rytmu – tréninky",
+    "home": "Gradus – tréninky",
     "workouts": "Tréninky",
     "history": "Historie",
     "primary": "Hlavní navigace",

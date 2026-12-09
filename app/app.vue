@@ -13,18 +13,19 @@ const themeColor = (systemScheme: keyof typeof THEME_COLORS): string => {
 
 // A ref, not getters: `useHead` only follows changes made through refs.
 const metas = computed(() => [
+  { name: 'apple-mobile-web-app-title', content: 'Gradus' },
   { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' },
   { name: 'theme-color', media: '(prefers-color-scheme: light)', content: themeColor('light') },
   { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: themeColor('dark') }
 ])
 
 useHead({
-  titleTemplate: title => (title ? `${title} · Cvičme v rytmu` : 'Cvičme v rytmu'),
+  titleTemplate: title => (title ? `${title} · Gradus` : 'Gradus'),
   htmlAttrs: { lang: () => locale.value },
   meta: metas,
   link: [
-    { rel: 'icon', type: 'image/png', href: '/pwa-192x192.png' },
-    { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+    { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-round.png' },
+    { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=2' },
     { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
   ]
 })
@@ -32,6 +33,7 @@ useHead({
 
 <template>
   <UApp>
+    <NuxtPwaManifest />
     <NuxtLoadingIndicator />
     <NuxtLayout>
       <NuxtPage />

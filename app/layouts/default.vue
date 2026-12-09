@@ -21,7 +21,7 @@ const navItems = computed(() => [
             name="i-lucide-timer-reset"
             class="size-6 text-primary"
           />
-          <span>Cvičme<span class="hidden md:inline"> v rytmu</span></span>
+          <span>Gradus</span>
         </NuxtLink>
         <UNavigationMenu
           :items="navItems"
