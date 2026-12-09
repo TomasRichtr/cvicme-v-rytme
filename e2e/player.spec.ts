@@ -12,9 +12,9 @@ test('runs, pauses, resumes and stops behind a confirmation', async ({ page, req
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
   await expect(page.getByRole('timer')).toHaveText('0:10')
   await expect(control(page, 'Start')).toBeVisible()
-  await expect(control(page, 'Stop')).toBeDisabled()
+  await expect(page.getByRole('link', { name: 'Back to workouts' })).toBeVisible()
   await expectCentered(control(page, 'Start'))
-  await expectCentered(control(page, 'Stop'))
+  await expectCentered(page.getByRole('link', { name: 'Back to workouts' }))
   await expectAccessible(page)
 
   await control(page, 'Start').click()
@@ -49,6 +49,28 @@ test('runs, pauses, resumes and stops behind a confirmation', async ({ page, req
   await control(page, 'Stop workout').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Workout stopped' })).toBeVisible()
   await expectAccessible(page)
+})
+
+test('can leave the ready screen without starting a workout', async ({ page, request }) => {
+  await visit(page, `/run/${await routineId(request, MIX_NAME)}`)
+  const back = page.getByRole('link', { name: 'Back to workouts' })
+  await expectMinTarget(back, 44)
+  await back.click()
+  await expect(page).toHaveURL('/')
+})
+
+test('keeps the summary actions reachable on a short landscape screen', async ({ page, request }) => {
+  await page.setViewportSize({ width: 667, height: 375 })
+  await visit(page, `/run/${await routineId(request, REPS_NAME)}`)
+  await control(page, 'Start').click()
+  await control(page, 'Stop').click()
+  await control(page, 'Stop workout').click()
+  await expect(page.getByRole('heading', { name: 'Workout stopped' })).toBeVisible()
+  const back = page.getByRole('link', { name: 'Back to workouts' })
+  await back.scrollIntoViewIfNeeded()
+  await expect(back).toBeInViewport({ ratio: 1 })
+  await back.click()
+  await expect(page).toHaveURL('/')
 })
 
 test('offers Done on a reps step and shows the summary once the routine ends', async ({ page, request }) => {

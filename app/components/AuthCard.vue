@@ -70,7 +70,7 @@ const onSubmit = async ({ data }: FormSubmitEvent<AuthData>): Promise<void> => {
         {{ isRegistering ? $t('auth.hasAccount') : $t('auth.noAccount') }}
         <ULink
           :to="switchTarget"
-          class="font-medium text-primary"
+          class="inline-flex min-h-11 items-center align-middle font-medium text-primary"
         >{{ isRegistering ? $t('auth.login.submit') : $t('auth.register.submit') }}</ULink>
       </p>
     </template>

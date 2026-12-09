@@ -27,3 +27,4 @@ logs
 # End-to-end tests: the seeded account's session and Playwright output
 e2e/.auth/
 test-results/
+.playwright*

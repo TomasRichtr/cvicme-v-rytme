@@ -25,7 +25,7 @@ const itemDetail = (item: WorkoutItem): string => {
 <template>
   <div class="flex flex-col gap-3">
     <div class="flex items-start justify-between gap-2">
-      <h2 class="truncate text-lg font-semibold text-highlighted">
+      <h2 class="min-w-0 wrap-anywhere text-lg font-semibold text-highlighted">
         {{ plan.name }}
       </h2>
       <UBadge
@@ -34,6 +34,7 @@ const itemDetail = (item: WorkoutItem): string => {
         variant="subtle"
         icon="i-lucide-clock"
         :label="formatDuration(estimateDurationSeconds(plan), t)"
+        class="shrink-0"
       />
     </div>
     <ul
@@ -63,7 +64,7 @@ const itemDetail = (item: WorkoutItem): string => {
       :key="index"
       class="flex items-baseline justify-between gap-4"
     >
-      <span class="truncate text-default">{{ index + 1 }}. {{ exerciseLabel(item) }}</span>
+      <span class="min-w-0 wrap-anywhere text-default">{{ index + 1 }}. {{ exerciseLabel(item) }}</span>
       <span class="shrink-0 text-muted tabular-nums">{{ itemDetail(item) }}</span>
     </li>
   </ol>

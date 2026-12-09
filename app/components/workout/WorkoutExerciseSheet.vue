@@ -125,7 +125,7 @@ const pick = (item: ExerciseOption): void => {
                 class="size-5 shrink-0 text-dimmed"
               />
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate">{{ item.label }}</span>
+                <span class="wrap-anywhere whitespace-normal">{{ item.label }}</span>
                 <span
                   v-if="item.description"
                   class="text-xs text-muted"

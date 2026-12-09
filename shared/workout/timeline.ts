@@ -1,4 +1,4 @@
-import { getExercise } from '../exercises'
+import { DEFAULT_EXERCISES, getExercise } from '../exercises'
 import type { WorkoutItem, WorkoutPlan } from './types'
 
 const PREPARE_SECONDS = 10
@@ -35,6 +35,14 @@ export const buildTimeline = (plan: WorkoutPlan): TimelineStep[] => {
   return steps
 }
 
+// An estimate only: the player never times a rep step.
+export const SECONDS_PER_REP = 3
+
+const estimateStepSeconds = (step: TimelineStep): number => {
+  if (step.kind === 'exercise' && step.durationSeconds === undefined) return (step.item?.targetReps ?? DEFAULT_EXERCISES.reps) * SECONDS_PER_REP
+  return step.durationSeconds ?? 0
+}
+
 export const estimateDurationSeconds = (plan: WorkoutPlan): number => {
-  return buildTimeline(plan).reduce((total, step) => total + (step.durationSeconds ?? 0), 0)
+  return buildTimeline(plan).reduce((total, step) => total + estimateStepSeconds(step), 0)
 }

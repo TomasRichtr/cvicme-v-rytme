@@ -93,7 +93,7 @@ const retry = computed<NonNullable<AlertProps['actions']>>(() => [{ label: t('co
             class="flex min-h-12 items-center justify-between gap-4 px-3 py-2"
           >
             <div class="flex min-w-0 flex-col">
-              <span class="truncate font-medium text-highlighted">{{ session.workoutName }}</span>
+              <span class="wrap-anywhere font-medium text-highlighted">{{ session.workoutName }}</span>
               <span class="text-xs text-muted tabular-nums">{{ formatTime(session.startedAt, locale) }}</span>
             </div>
             <div class="flex shrink-0 items-center gap-3 text-sm text-muted">

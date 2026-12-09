@@ -36,7 +36,12 @@ describe('buildTimeline', () => {
 })
 
 describe('estimateDurationSeconds', () => {
-  it('sums every timed step once per round', () => {
-    expect(estimateDurationSeconds(examplePlan)).toBe(10 + 5 * (30 + 60 + 60 + 30) + 4 * 120)
+  it('sums timed steps and three seconds a rep, once per round', () => {
+    expect(estimateDurationSeconds(examplePlan)).toBe(10 + 5 * (30 + 60 + 20 * 3 + 60 + 30) + 4 * 120)
+  })
+
+  it('counts ten crunches as thirty seconds and skips the rest after the last exercise', () => {
+    const crunches: WorkoutItem = { exercise: { type: 'catalog', key: 'crunch' }, mode: 'reps', targetReps: 10, restSeconds: 5 }
+    expect(estimateDurationSeconds({ ...examplePlan, rounds: 1, roundBreakSeconds: 0, items: [crunches] })).toBe(10 + 10 * 3)
   })
 })

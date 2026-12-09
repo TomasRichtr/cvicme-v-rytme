@@ -147,7 +147,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:max-w-6xl">
     <ULink
       to="/"
-      class="inline-flex items-center gap-2 text-sm text-muted hover:text-highlighted"
+      class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-highlighted"
     >
       <UIcon
         name="i-lucide-arrow-left"

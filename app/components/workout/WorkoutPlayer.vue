@@ -273,21 +273,32 @@ onBeforeUnmount(() => {
         {{ workout.name }}
       </p>
       <UButton
-        v-if="phase !== 'finished'"
+        v-if="phase === 'ready'"
+        to="/"
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-arrow-left"
+        :label="$t('common.back')"
+        class="shrink-0 min-h-11"
+      />
+      <UButton
+        v-else-if="isActive"
         color="neutral"
         variant="ghost"
         icon="i-lucide-x"
         :label="$t('player.stop')"
         class="shrink-0 min-h-11"
-        :disabled="!isActive"
         @click="isStopConfirmOpen = true"
       />
     </header>
 
-    <main class="flex min-h-0 flex-1 flex-col items-center px-4 landscape:flex-row landscape:justify-center landscape:gap-12">
+    <main
+      class="flex min-h-0 flex-1 flex-col items-center px-4"
+      :class="summary ? 'overflow-y-auto' : 'landscape:flex-row landscape:justify-center landscape:gap-12'"
+    >
       <WorkoutSummary
         v-if="summary"
-        class="my-auto w-full max-w-sm pb-safe"
+        class="my-auto w-full max-w-sm shrink-0 pb-safe"
         :workout-name="workout.name"
         :completed-rounds="summary.completedRounds"
         :total-rounds="workout.rounds"
