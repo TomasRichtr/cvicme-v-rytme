@@ -1,7 +1,5 @@
 <script setup lang="ts">
-const LOCALES = ['en', 'cs'] as const
-
-const { locale, setLocale } = useI18n()
+const { locale, locales, setLocale } = useI18n()
 const isMounted = useMounted()
 const isActive = (code: string): boolean => isMounted.value && locale.value === code
 </script>
@@ -9,7 +7,7 @@ const isActive = (code: string): boolean => isMounted.value && locale.value === 
 <template>
   <div class="flex items-center">
     <UButton
-      v-for="(code, index) in LOCALES"
+      v-for="({ code }, index) in locales"
       :key="code"
       :label="code.toUpperCase()"
       size="md"

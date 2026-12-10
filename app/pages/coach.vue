@@ -51,16 +51,7 @@ const generate = async (form: CoachForm): Promise<void> => {
     class="mx-auto flex w-full flex-col gap-6"
     :class="plan && plan.routines.length > 1 ? 'max-w-6xl' : 'max-w-3xl'"
   >
-    <ULink
-      to="/"
-      class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-highlighted"
-    >
-      <UIcon
-        name="i-lucide-arrow-left"
-        class="size-4"
-      />
-      {{ $t('common.back') }}
-    </ULink>
+    <AppBackLink />
 
     <AppPageHeader :title="$t('coach.title')" />
 

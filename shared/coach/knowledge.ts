@@ -32,7 +32,7 @@ const formDimensions = (form: CoachForm): Readonly<Record<string, readonly strin
 })
 
 // A file applies when every dimension it names holds one of its values; `*` holds any value. A file without a header always applies.
-export const appliesToForm = (file: KnowledgeFile, form: CoachForm): boolean => {
+const appliesToForm = (file: KnowledgeFile, form: CoachForm): boolean => {
   const answers = formDimensions(form)
   return Object.entries(file.applies).every(([dimension, values]) => {
     const given = answers[dimension] ?? []

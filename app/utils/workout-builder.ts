@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { DEFAULT_EXERCISES, EXERCISE_CATEGORIES, EXERCISE_MODES, EXERCISES, getExercise } from '#shared/exercises'
 import type { ExerciseCategory, ExerciseMode } from '#shared/exercises'
 import { exerciseRefSchema, MAX_NAME_LENGTH, MAX_REPS, MAX_ROUNDS, MAX_SECONDS, tagNamesSchema } from '#shared/workout/schema'
+import { sameTag } from '#shared/workout/tags'
 import type { CustomExercise, ExerciseRef, WorkoutItem, WorkoutPlanInput } from '#shared/workout/types'
 import type { Translate } from '~/utils/format'
 
@@ -78,11 +79,6 @@ export const selectedExerciseValue = (exercise: ExerciseRef, saved: readonly Cus
   const match = saved.find(({ name }) => name === exercise.name.trim())
   return match ? savedExerciseValue(match.id) : CUSTOM_EXERCISE_KEY
 }
-
-// Tags ignore case, so one tag is never spelled two ways on a routine or an account.
-export const sameTag = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
-
-export const hasTag = (tags: readonly string[], name: string): boolean => tags.some(tag => sameTag(tag, name))
 
 export const toTag = (name: string, known: readonly string[]): string => known.find(tag => sameTag(tag, name)) ?? name.trim()
 

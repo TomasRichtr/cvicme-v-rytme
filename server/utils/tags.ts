@@ -1,7 +1,8 @@
 import { and, eq, inArray, notExists, sql } from 'drizzle-orm'
 import { createError } from 'h3'
-import { tag, user, workoutTag } from '../database/schema'
+import { tag, workoutTag } from '../database/schema'
 import { FREE_MAX_TAGS, MAX_TAGS } from '#shared/workout/schema'
+import { lockAccount } from './account-lock'
 import type { db } from './db'
 
 // The pool itself or a transaction: a routine and its tags are saved together or not at all.
@@ -10,12 +11,6 @@ type TagRecord = { id: string, name: string }
 
 const tagColumns = { id: tag.id, name: tag.name }
 const lowerName = sql`lower(${tag.name})`
-
-// One save per account at a time, so each one counts tags and cleans up after every save before it.
-// `no key update` and not `update`: a routine saved just before shares the account's key, and neither lock may wait for the other.
-export const lockAccount = async (queries: Queries, userId: string): Promise<void> => {
-  await queries.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('no key update')
-}
 
 // Every tag linked to any of the routines, each row naming its routine.
 export const tagsOfWorkouts = async (queries: Queries, workoutIds: readonly string[]): Promise<(TagRecord & { workoutId: string })[]> => {

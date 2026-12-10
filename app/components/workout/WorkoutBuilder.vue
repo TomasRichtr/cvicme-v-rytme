@@ -2,6 +2,7 @@
 import type { FormErrorEvent, FormSubmitEvent } from '@nuxt/ui'
 import type { ShallowRef } from 'vue'
 import { FREE_MAX_TAGS, getPlanLimits, MAX_SECONDS, MAX_TAG_LENGTH, MAX_TAGS_PER_WORKOUT } from '#shared/workout/schema'
+import { hasTag } from '#shared/workout/tags'
 import { estimateDurationSeconds } from '#shared/workout/timeline'
 import type { CustomExercise, Workout, WorkoutTag } from '#shared/workout/types'
 import type { DraftItem, DraftPlan } from '~/utils/workout-builder'
@@ -39,11 +40,9 @@ const isItemsLocked = computed(() => !isPro.value && form.items.length >= limits
 
 const tagsError = shallowRef<string>()
 const isTagsFull = computed(() => form.tags.length >= MAX_TAGS_PER_WORKOUT)
-// The account's tags this routine does not use yet: one tap adds one.
 const tagSuggestions = computed(() => (isTagsFull.value ? [] : knownTags.value.filter(name => !hasTag(form.tags, name))))
 const isTagLimitReached = computed(() => !isPro.value && knownTags.value.length >= FREE_MAX_TAGS)
 
-// The field refuses a sixth or a repeated tag but keeps its text: the message under it says why.
 const setTags = (tags: string[]): void => {
   tagsError.value = undefined
   form.tags = tags.filter(Boolean)
@@ -63,7 +62,6 @@ const swapItems = (from: number, to: number): void => {
   if (item) form.items.splice(to, 0, item)
 }
 
-// Everything the routine is compared with what was last saved or loaded. A function, not a computed: `savedPlan` is a plain variable.
 let savedPlan = JSON.stringify(plan.value)
 const isDirty = (): boolean => JSON.stringify(plan.value) !== savedPlan
 
@@ -89,11 +87,10 @@ onBeforeRouteLeave(confirmLeave)
 const warnBeforeUnload = (event: BeforeUnloadEvent): void => {
   if (!isDirty()) return
   event.preventDefault()
-  // Chrome's legacy switch: any value, as long as it is assigned.
+  // Older browsers require returnValue as well as preventDefault().
   event.returnValue = ''
 }
-onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload))
+useEventListener('beforeunload', warnBeforeUnload)
 
 const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => {
   if (isSaving.value) return
@@ -110,13 +107,14 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
   }
 }
 
-// The form only reports its failed fields; the first one on screen gets the focus.
 const onError = ({ errors }: FormErrorEvent): void => {
-  const target = errors.flatMap(({ id }) => {
-    const element = id ? document.getElementById(id) : null
-    return element ? [element] : []
-  })[0]
-  target?.focus()
+  for (const { id } of errors) {
+    const field = id && document.getElementById(id)
+    if (field) {
+      field.focus()
+      return
+    }
+  }
 }
 
 const updateSaved = async (pending: ShallowRef<string | null>, id: string, failTitle: string, request: () => Promise<unknown>): Promise<void> => {
@@ -145,16 +143,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:max-w-6xl">
-    <ULink
-      to="/"
-      class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-highlighted"
-    >
-      <UIcon
-        name="i-lucide-arrow-left"
-        class="size-4"
-      />
-      {{ $t('common.back') }}
-    </ULink>
+    <AppBackLink />
 
     <AppPageHeader :title="workout ? $t('workouts.edit') : $t('workouts.new')" />
 
@@ -230,7 +219,6 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
           />
         </UFormField>
 
-        <!-- The account's other tags: one tap adds one. -->
         <div
           v-if="tagSuggestions.length > 0"
           class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
@@ -352,7 +340,6 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
         </section>
       </div>
 
-      <!-- Phones and tablets keep the summary in a bar above the tab bar. -->
       <div class="sticky bottom-tab-bar z-10 -mx-4 border-t border-default bg-default px-4 py-3 sm:-mx-6 sm:px-6 md:pb-safe lg:hidden">
         <div class="flex items-center gap-4">
           <div class="flex min-w-0 flex-1 flex-col gap-2">
@@ -375,7 +362,6 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
         </div>
       </div>
 
-      <!-- From `lg` the same summary, "My exercises" and Save sit beside the editor. -->
       <aside class="hidden flex-col gap-6 lg:flex">
         <UCard
           class="lg:sticky lg:top-20 lg:self-start"

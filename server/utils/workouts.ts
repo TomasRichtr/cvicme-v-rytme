@@ -34,7 +34,9 @@ export const findOwnedWorkout = async (event: H3Event): Promise<WorkoutWithTags>
   return { ...workout, tags: toTags(await tagsOfWorkouts(db, [workout.id])) }
 }
 
-export const assertFreeWorkoutQuota = async (userId: string): Promise<void> => {
+export const requireFreeWorkoutSlots = async (userId: string): Promise<number> => {
   const saved = await db.$count(workouts, eq(workouts.userId, userId))
-  if (saved >= FREE_MAX_WORKOUTS) throw createError({ statusCode: 403, statusMessage: 'Free plan limit reached', data: { code: 'workouts_limit' } })
+  const remaining = FREE_MAX_WORKOUTS - saved
+  if (remaining <= 0) throw createError({ statusCode: 403, statusMessage: 'Free plan limit reached', data: { code: 'workouts_limit' } })
+  return remaining
 }

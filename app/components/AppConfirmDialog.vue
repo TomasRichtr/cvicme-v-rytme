@@ -1,23 +1,13 @@
 <script setup lang="ts">
-const props = defineProps<{
-  open: boolean
+const isOpen = defineModel<boolean>('open', { required: true })
+defineProps<{
   title: string
   description?: string
   confirmLabel: string
   cancelLabel?: string
 }>()
 
-const emit = defineEmits<{
-  'confirm': []
-  'update:open': [open: boolean]
-}>()
-
-const { t } = useI18n()
-
-const isOpen = computed({
-  get: (): boolean => props.open,
-  set: (open: boolean): void => emit('update:open', open)
-})
+const emit = defineEmits<{ confirm: [] }>()
 </script>
 
 <template>
@@ -32,7 +22,7 @@ const isOpen = computed({
         <UButton
           color="neutral"
           variant="outline"
-          :label="cancelLabel ?? t('common.cancel')"
+          :label="cancelLabel ?? $t('common.cancel')"
           @click="isOpen = false"
         />
         <UButton

@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import type { AlertProps } from '@nuxt/ui'
-
 const { t, locale } = useI18n()
-const { data, pending, error, refresh } = await useFetch('/api/sessions', {
-  lazy: true
-})
+const { data, pending, error, refresh } = await useFetch('/api/sessions', { lazy: true })
 const isMounted = useMounted()
 const isWide = useMediaQuery('(min-width: 1280px)')
 
@@ -21,24 +17,12 @@ const startOfDay = (date: Date): number =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 
 const rows = computed<SessionRow[]>(() =>
-  (data.value ?? []).map((session) => {
-    const finishedAt
-      = session.finishedAt === null
-        ? null
-        : new Date(session.finishedAt).getTime()
-    return {
-      ...session,
-      durationSeconds:
-        finishedAt === null
-          ? null
-          : Math.max(
-              0,
-              Math.round(
-                (finishedAt - new Date(session.startedAt).getTime()) / 1000
-              )
-            )
-    }
-  })
+  (data.value ?? []).map(session => ({
+    ...session,
+    durationSeconds: session.finishedAt === null
+      ? null
+      : Math.max(0, Math.round((Date.parse(session.finishedAt) - Date.parse(session.startedAt)) / 1000))
+  }))
 )
 
 // Days belong to the reader's clock, which the server cannot know: nothing is grouped before mounting.
@@ -67,28 +51,16 @@ const groups = computed<DayGroup[]>(() => {
 })
 
 const isTable = computed(() => isMounted.value && isWide.value)
-const retry = computed<NonNullable<AlertProps['actions']>>(() => [
-  {
-    label: t('common.retry'),
-    icon: 'i-lucide-rotate-ccw',
-    color: 'neutral',
-    variant: 'outline',
-    onClick: () => refresh()
-  }
-])
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <AppPageHeader :title="$t('nav.history')" />
 
-    <UAlert
+    <AppRetryAlert
       v-if="error"
-      color="error"
-      variant="subtle"
-      icon="i-lucide-circle-exclamation-point"
       :title="$t('history.loadFailed')"
-      :actions="retry"
+      :retry="() => refresh()"
     />
 
     <div
@@ -110,7 +82,6 @@ const retry = computed<NonNullable<AlertProps['actions']>>(() => [
       :description="$t('history.emptyDescription')"
     />
 
-    <!-- Phones and tablet: one bordered list per day. -->
     <div
       v-else-if="!isTable"
       class="flex max-w-3xl flex-col gap-6"
@@ -153,7 +124,6 @@ const retry = computed<NonNullable<AlertProps['actions']>>(() => [
       </section>
     </div>
 
-    <!-- From `xl`: one table with a row group per day. -->
     <table
       v-else
       class="w-full border border-default text-sm"

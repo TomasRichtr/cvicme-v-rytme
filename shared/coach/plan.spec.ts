@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EXERCISES } from '../exercises'
 import { workoutPlanSchema } from '../workout/schema'
 import type { CustomExercise } from '../workout/types'
 import { coachModelOutputJsonSchema, coachModelOutputSchema, MAX_COACH_ROUTINES_FREE, MAX_COACH_ROUTINES_PRO, offeredExercises, parseCoachOutput, programTag } from './plan'
@@ -41,13 +42,12 @@ describe('coachModelOutputSchema', () => {
       expect([...(object.required as string[])].sort()).toEqual(Object.keys(properties).sort())
     }
     // Strict output takes types, enums and `anyOf`: no draft header, no numeric bounds, no `oneOf`.
-    const text = JSON.stringify(json)
-    expect(text).not.toMatch(/\$schema|minimum|maximum|oneOf/)
-    expect(text).toContain('"anyOf":[{"type":"integer"},{"type":"null"}]')
-    expect(text).toContain('"enum":["push-up","wall-push-up"')
-    expect(text).toContain('"const":"catalog"')
-    expect(text).toContain('"const":"custom"')
-    expect(text).toContain('"minItems":1,"maxItems":7')
+    const keys = new Set(objects.flatMap(Object.keys))
+    for (const key of ['$schema', 'minimum', 'maximum', 'oneOf']) expect(keys.has(key)).toBe(false)
+    expect(objects).toContainEqual(expect.objectContaining({ anyOf: expect.arrayContaining([{ type: 'integer' }, { type: 'null' }]) }))
+    expect(objects).toContainEqual(expect.objectContaining({ enum: expect.arrayContaining(EXERCISES.map(({ key }) => key)) }))
+    for (const type of ['catalog', 'custom']) expect(objects).toContainEqual(expect.objectContaining({ const: type }))
+    expect(objects).toContainEqual(expect.objectContaining({ minItems: 1, maxItems: MAX_COACH_ROUTINES_PRO }))
   })
 
   it('takes null for the unused number and leaves limits to the rules', () => {

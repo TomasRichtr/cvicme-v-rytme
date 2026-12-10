@@ -2,32 +2,15 @@
 // Account A is the seeded e2e account (its session in `e2e/.auth/user.json`) and is left as it was found; account B is signed up fresh.
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import type { WorkoutPlanInput } from '../shared/workout/types'
+import { call, SESSION_COOKIE, type Reply } from './support/smoke-api.ts'
+import type { Workout, WorkoutPlan, WorkoutPlanInput, WorkoutTag } from '../shared/workout/types'
 
-// The dev server of `npm run dev`, as in `playwright.config.ts`.
-const DEV = { host: 'localhost', port: 3000 }
-const origin = process.env.E2E_BASE_URL ?? `http://${DEV.host}:${DEV.port}`
-const SESSION_COOKIE = 'better-auth.session_token'
 const SMOKE_NAME = 'Smoke tags routine'
 // Mirrors the server's constants, which a plain Node script cannot import.
 const MAX_TAGS_PER_WORKOUT = 5
 const FREE_MAX_TAGS = 10
 
-type Tag = { id: string, name: string }
-type Workout = WorkoutPlanInput & { id: string, tags: Tag[] }
-type Reply = { status: number, body: unknown, cookies: string[] }
 type Failure = { data?: { code?: string, message?: string } } | null
-
-const call = async (path: string, init: { method?: string, body?: unknown, account?: string } = {}): Promise<Reply> => {
-  const { method = 'GET', body, account } = init
-  const response = await fetch(`${origin}${path}`, {
-    method,
-    headers: { origin, ...(account ? { cookie: account } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
-    body: body === undefined ? undefined : JSON.stringify(body)
-  })
-  const text = await response.text()
-  return { status: response.status, body: text ? JSON.parse(text) : null, cookies: response.headers.getSetCookie() }
-}
 
 const check = (ok: unknown, label: string): void => {
   if (!ok) throw new Error(`FAILED: ${label}`)
@@ -42,8 +25,8 @@ const routine = (name: string, tags: unknown): WorkoutPlanInput => ({
   items: [{ exercise: { type: 'catalog', key: 'plank' }, mode: 'time', durationSeconds: 30, restSeconds: 0 }]
 })
 
-const names = (tags: Tag[]): string[] => tags.map(({ name }) => name)
-const planOf = ({ name, rounds, roundBreakSeconds, items }: WorkoutPlanInput): WorkoutPlanInput => ({ name, rounds, roundBreakSeconds, items, tags: [] })
+const names = (tags: readonly WorkoutTag[]): string[] => tags.map(({ name }) => name)
+const planOf = ({ name, rounds, roundBreakSeconds, items }: WorkoutPlan): WorkoutPlan => ({ name, rounds, roundBreakSeconds, items })
 
 const sessionOf = (file: string): string | undefined => {
   const stored = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { cookies?: { name: string, value: string }[] }
@@ -55,7 +38,7 @@ const main = async (): Promise<void> => {
   if (!sessionA) throw new Error('No stored e2e session: run `npm run test:e2e` once (its session lasts 7 days).')
   const accountA = `${SESSION_COOKIE}=${sessionA}`
   const listA = async (): Promise<Workout[]> => (await call('/api/workouts', { account: accountA })).body as Workout[]
-  const tagsA = async (): Promise<Tag[]> => (await call('/api/tags', { account: accountA })).body as Tag[]
+  const tagsA = async (): Promise<WorkoutTag[]> => (await call('/api/tags', { account: accountA })).body as WorkoutTag[]
   const tagsOfSmoke = async (id: string): Promise<string> => names(((await call(`/api/workouts/${id}`, { account: accountA })).body as Workout | null)?.tags ?? []).join()
   const save = (workout: Workout, tags: unknown): Promise<Reply> => call(`/api/workouts/${workout.id}`, { method: 'PUT', account: accountA, body: { ...planOf(workout), tags } })
   const removeRoutine = async (account: string, name: string): Promise<void> => {
@@ -121,7 +104,7 @@ const main = async (): Promise<void> => {
     const foreign = await call('/api/workouts', { method: 'POST', account: accountB, body: routine('Foreign routine', ['legs']) })
     const legsOfB = (foreign.body as Workout | null)?.tags?.[0]
     check(foreign.status === 200 && legsOfB !== undefined && !(await tagsA()).some(({ id }) => id === legsOfB.id), 'another account gets a tag of its own for the same name')
-    check(names((await call('/api/tags', { account: accountB })).body as Tag[]).join() === 'legs', 'that account sees its one tag only')
+    check(names((await call('/api/tags', { account: accountB })).body as WorkoutTag[]).join() === 'legs', 'that account sees its one tag only')
     const upperBody = (await tagsA()).find(({ name }) => name === 'Upper body')
     const byId = await call('/api/workouts', { method: 'POST', account: accountB, body: routine('Foreign by id', [{ id: upperBody?.id }]) })
     check(byId.status === 400, 'tags travel by name only: another account cannot link a foreign tag by its id')

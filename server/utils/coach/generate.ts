@@ -2,21 +2,13 @@ import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { APICallError, generateText, jsonSchema, Output } from 'ai'
 import type { ModelMessage } from 'ai'
 import { createError, getCookie, getRequestHeader, type H3Event } from 'h3'
-import { buildCoachPrompt } from '#shared/coach/prompt'
+import { buildCoachPrompt, type CoachPromptInput } from '#shared/coach/prompt'
 import { coachModelOutputJsonSchema, offeredExercises, parseCoachOutput } from '#shared/coach/plan'
 import type { CoachPlan, PlanConstraints } from '#shared/coach/plan'
-import type { CoachForm, CoachLocale } from '#shared/coach/schema'
-import type { CustomExercise } from '#shared/workout/types'
+import type { CoachLocale } from '#shared/coach/schema'
 import { loadCoachNotes } from './knowledge'
 
-export type CoachGeneration = Readonly<{
-  form: CoachForm
-  locale: CoachLocale
-  isPro: boolean
-  // What the request allows before the plan's cap (`maxCoachRoutines`): one routine per training day for a program, and what a free account can still save.
-  maxRoutines: number
-  customExercises: readonly CustomExercise[]
-}>
+type CoachGeneration = Omit<CoachPromptInput, 'notes'>
 
 // One attempt rarely runs past 25 seconds; the second one is the retry of an answer that broke a rule.
 const ATTEMPT_TIMEOUT_MS = 40_000

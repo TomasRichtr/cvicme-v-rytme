@@ -82,12 +82,12 @@ const sameTags = (linked: Workout['tags'], names: readonly string[]): boolean =>
 const seedWorkouts = async (api: APIRequestContext): Promise<void> => {
   const workouts = await listWorkouts(api)
   await removeRoutine(api, BUILDER_NAME)
-  for (const { tags, ...plan } of SEEDS) {
+  for (const plan of SEEDS) {
     const existing = workouts.find(workout => workout.name === plan.name)
-    if (existing && sameTags(existing.tags, tags)) continue
+    if (existing && sameTags(existing.tags, plan.tags)) continue
     const response = existing
-      ? await api.put(`/api/workouts/${existing.id}`, { data: { ...plan, tags } })
-      : await api.post('/api/workouts', { data: { ...plan, tags } })
+      ? await api.put(`/api/workouts/${existing.id}`, { data: plan })
+      : await api.post('/api/workouts', { data: plan })
     expect(response.status(), await response.text()).toBe(200)
   }
 }

@@ -1,6 +1,7 @@
 import { EXERCISES, EXERCISE_MODES, getExercise } from '../exercises'
 import type { Exercise } from '../exercises'
 import { getPlanLimits, MAX_NAME_LENGTH, MAX_REPS, MAX_SECONDS, tagNamesSchema } from '../workout/schema'
+import { hasTag } from '../workout/tags'
 import type { CustomExercise, WorkoutItem, WorkoutPlanInput } from '../workout/types'
 import { z } from 'zod'
 import { COACH_NOTE_MAX_LENGTH } from './schema'
@@ -83,12 +84,10 @@ export const coachModelOutputJsonSchema = (): Record<string, unknown> => {
 type ModelRoutine = CoachModelOutput['routines'][number]
 type ModelItem = ModelRoutine['items'][number]
 
-const sameTag = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
-
 // The program tag: the first tag of the first routine that every routine repeats, whatever its case.
 export const programTag = (routines: readonly WorkoutPlanInput[]): string | undefined => {
   const [first] = routines
-  return first?.tags.find(tag => routines.every(({ tags }) => tags.some(name => sameTag(name, tag))))
+  return first?.tags.find(tag => routines.every(({ tags }) => hasTag(tags, tag)))
 }
 
 const isBetween = (value: number, min: number, max: number): boolean => value >= min && value <= max
@@ -112,7 +111,7 @@ const exerciseProblem = (item: ModelItem, constraints: PlanConstraints): string 
 // A timed exercise is timed and a rep exercise is counted; every number stays inside the ranges of a saved routine.
 const itemProblem = (item: ModelItem, constraints: PlanConstraints): string | null => {
   const field = item.mode === 'time' ? 'durationSeconds' : 'targetReps'
-  const value = item.mode === 'time' ? item.durationSeconds : item.targetReps
+  const value = item[field]
   const max = item.mode === 'time' ? MAX_SECONDS : MAX_REPS
   // The exercise comes first: a wrong mode also gives the wrong number.
   const problem = exerciseProblem(item, constraints)

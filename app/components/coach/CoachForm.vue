@@ -23,7 +23,7 @@ const equipment = computed<RadioGroupItem[]>(() => choices(COACH_EQUIPMENT, 'equ
 // Pro may train every day of the week, so its program promises more routines than the free plan's three.
 const scopes = computed<RadioGroupItem[]>(() => choices(COACH_SCOPES, 'scopes').map(item => (item.value === 'plan' && isPro.value ? { ...item, label: t('coach.form.scopes.planPro') } : item)))
 const limitations = computed<CheckboxGroupItem[]>(() => choices(COACH_LIMITATION_OPTIONS, 'limitations'))
-const days = computed<RadioGroupItem[]>(() => Array.from({ length: 7 }, (_, index) => ({ label: String(index + 1), value: index + 1 })))
+const days = Array.from({ length: 7 }, (_, index) => ({ label: String(index + 1), value: index + 1 }))
 const minutes = computed<RadioGroupItem[]>(() => COACH_SESSION_MINUTES.map(value => ({ label: formatDuration(value * 60, t), value })))
 
 // "None" stands alone: a ticked category replaces it, and the last unticked category brings it back.
@@ -36,16 +36,11 @@ const submit = (): void => {
   emit('submit', { ...form, limitations: [...form.limitations] })
 }
 
-// The look of the builder's Timed/Reps cells: a 44 px cell with an inset ring and no visible dot. A cell starts at a share
-// of its row, so three sit side by side on every phone and a long label wraps inside its cell instead of squeezing its
-// neighbours under 44 px. The theme's 14 px side padding would wrap "15 min", hence 8 px.
+const radioProps = { variant: 'card', indicator: 'hidden', orientation: 'horizontal' } as const
 const CELL = 'min-h-11 min-w-11 flex-1 items-center justify-center border-0 px-2 py-2 text-sm ring ring-inset ring-default has-data-[state=checked]:ring-primary/50 has-focus-visible:ring-primary'
 const CHOICE = { fieldset: 'gap-2', item: `${CELL} basis-1/4` } as const
-// Five session lengths share one row.
 const MINUTES = { fieldset: 'gap-2', item: `${CELL} basis-1/6` } as const
-// Seven days stay four to a row.
 const DAYS = { ...CHOICE, fieldset: 'grid grid-cols-4 gap-2' } as const
-// A checkbox keeps its square, so the cell only needs the height; the ring shows what is ticked.
 const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3 py-2 text-sm ring ring-inset ring-default data-[state=checked]:ring-primary/50 focus-visible:ring-primary' } as const
 </script>
 
@@ -58,9 +53,7 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
       <URadioGroup
         v-model="form.goal"
         :items="goals"
-        variant="card"
-        indicator="hidden"
-        orientation="horizontal"
+        v-bind="radioProps"
         :ui="CHOICE"
       />
     </UFormField>
@@ -69,9 +62,7 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
       <URadioGroup
         v-model="form.level"
         :items="levels"
-        variant="card"
-        indicator="hidden"
-        orientation="horizontal"
+        v-bind="radioProps"
         :ui="CHOICE"
       />
     </UFormField>
@@ -81,9 +72,7 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
         <URadioGroup
           v-model="form.daysPerWeek"
           :items="days"
-          variant="card"
-          indicator="hidden"
-          orientation="horizontal"
+          v-bind="radioProps"
           :ui="DAYS"
         />
       </UFormField>
@@ -92,9 +81,7 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
         <URadioGroup
           v-model="form.sessionMinutes"
           :items="minutes"
-          variant="card"
-          indicator="hidden"
-          orientation="horizontal"
+          v-bind="radioProps"
           :ui="MINUTES"
         />
       </UFormField>
@@ -104,9 +91,7 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
       <URadioGroup
         v-model="form.equipment"
         :items="equipment"
-        variant="card"
-        indicator="hidden"
-        orientation="horizontal"
+        v-bind="radioProps"
         :ui="CHOICE"
       />
     </UFormField>
@@ -129,14 +114,11 @@ const CHECK = { item: 'min-h-11 flex-1 items-center justify-center border-0 px-3
       <URadioGroup
         v-model="form.scope"
         :items="scopes"
-        variant="card"
-        indicator="hidden"
-        orientation="horizontal"
+        v-bind="radioProps"
         :ui="CHOICE"
       />
     </UFormField>
 
-    <!-- Stretched across a phone; its own width from `sm`, still the one solid button of the screen. -->
     <UButton
       type="submit"
       icon="i-lucide-sparkles"

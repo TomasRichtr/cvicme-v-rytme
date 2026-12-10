@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import type { TimelineStep } from '#shared/workout/timeline'
 
-type SegmentState = 'done' | 'current' | 'upcoming'
-type Segment = Readonly<{ key: number, isWork: boolean, weight: number, state: SegmentState }>
+type Segment = Readonly<{ key: number, isWork: boolean, weight: number }>
 
 // Reps have no length to be proportional to, so they take a fixed share of the strip.
 const UNTIMED_WEIGHT = 20
-const STATE_CLASSES: Record<SegmentState, string> = { done: '', current: '', upcoming: 'opacity-35' }
 
 const props = defineProps<{ steps: TimelineStep[], stepIndex: number, remainingMs: number, sweepMs: number, roundLabel: string, upNext: string }>()
 
@@ -15,8 +13,7 @@ const round = computed(() => Math.max(1, currentStep.value?.round ?? 0))
 
 const segments = computed<Segment[]>(() => props.steps.flatMap((step, index) => {
   if (step.round !== round.value || (step.kind !== 'exercise' && step.kind !== 'rest')) return []
-  const state: SegmentState = index < props.stepIndex ? 'done' : index === props.stepIndex ? 'current' : 'upcoming'
-  return [{ key: index, isWork: step.kind === 'exercise', weight: step.durationSeconds ?? UNTIMED_WEIGHT, state }]
+  return [{ key: index, isWork: step.kind === 'exercise', weight: step.durationSeconds ?? UNTIMED_WEIGHT }]
 }))
 
 // While sweeping the target is the end of the step; otherwise it is where the run really is.
@@ -46,10 +43,10 @@ const playheadStyle = computed(() => ({ insetInlineStart: `${playheadPercent.val
     >
       <div class="flex h-2 w-full divide-x divide-default overflow-hidden rounded-full">
         <span
-          v-for="{ key, isWork, weight, state } in segments"
+          v-for="{ key, isWork, weight } in segments"
           :key="key"
           class="h-full"
-          :class="[isWork ? 'bg-phase-work' : 'bg-phase-rest', STATE_CLASSES[state]]"
+          :class="[isWork ? 'bg-phase-work' : 'bg-phase-rest', { 'opacity-35': key > stepIndex }]"
           :style="{ flexGrow: weight }"
         />
       </div>

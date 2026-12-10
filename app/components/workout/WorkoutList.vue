@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AlertProps, EmptyProps } from '@nuxt/ui'
 import { FREE_MAX_WORKOUTS } from '#shared/workout/schema'
+import { sameTag } from '#shared/workout/tags'
 import type { Workout } from '#shared/workout/types'
 import type { SavedRun } from '~/utils/workout-run-storage'
 
@@ -25,7 +26,7 @@ const tagCounts = computed(() => {
 // "" is "All".
 const filters = computed(() => [{ name: '', count: list.value.length }, ...tagCounts.value])
 const activeTag = computed(() => tagCounts.value.find(({ name }) => sameTag(name, selectedTag.value))?.name ?? '')
-const filtered = computed(() => (selectedTag.value === '' ? list.value : list.value.filter(workout => hasTag(workout.tags.map(({ name }) => name), selectedTag.value))))
+const filtered = computed(() => (selectedTag.value === '' ? list.value : list.value.filter(workout => workout.tags.some(({ name }) => sameTag(name, selectedTag.value)))))
 
 const selectTag = async (name: string): Promise<void> => {
   await router.replace({ query: name === '' ? {} : { tag: name } })
@@ -51,8 +52,6 @@ const progressActions = computed<NonNullable<AlertProps['actions']>>(() => {
       ]
     : []
 })
-
-const retryActions = computed<NonNullable<AlertProps['actions']>>(() => [{ label: t('common.retry'), icon: 'i-lucide-rotate-ccw', color: 'neutral', variant: 'outline', onClick: () => refresh() }])
 
 const discardRun = (): void => {
   clearSavedRun()
@@ -96,13 +95,10 @@ const removeWorkout = async (): Promise<void> => {
       </template>
     </AppPageHeader>
 
-    <UAlert
+    <AppRetryAlert
       v-if="error"
-      color="error"
-      variant="subtle"
-      icon="i-lucide-circle-exclamation-point"
       :title="$t('workouts.loadFailed')"
-      :actions="retryActions"
+      :retry="() => refresh()"
     />
 
     <div
