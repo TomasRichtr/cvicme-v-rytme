@@ -76,7 +76,7 @@ const pick = (item: ExerciseOption): void => {
 
     <template #body>
       <!-- Never focused on open: the keyboard stays closed until the user asks for it. -->
-      <div class="sticky top-0 border-b border-default bg-default p-3">
+      <div class="sticky top-0 z-10 border-b border-default bg-default p-3">
         <UInput
           v-model="query"
           icon="i-lucide-search"

@@ -364,7 +364,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
 
       <aside class="hidden flex-col gap-6 lg:flex">
         <UCard
-          class="lg:sticky lg:top-20 lg:self-start"
+          class="lg:sticky lg:top-20 lg:z-10 lg:self-start"
           :ui="{ body: 'flex flex-col gap-4' }"
         >
           <WorkoutMiniStrip
