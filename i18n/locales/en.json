@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "retry": "Try again",
     "language": "Language",
+    "ogImageAlt": "Gradus: interval workout timer with voice cues",
     "units": { "hour": "h", "minute": "min", "second": "s" },
     "locales": { "en": { "switchTo": "Switch to English" }, "cs": { "switchTo": "Switch to Czech" } },
     "theme": { "label": "Theme", "options": { "system": "Auto", "light": "Light", "dark": "Dark" }, "followSystem": "Follow system theme", "light": "Light theme", "dark": "Dark theme" }
@@ -14,12 +15,13 @@
     "history": "History",
     "primary": "Main navigation",
     "accountMenu": "Account menu",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "footer": "Footer navigation"
   },
   "auth": {
     "tagline": "Interval workouts that keep the rhythm for you.",
-    "login": { "title": "Welcome back", "description": "Sign in to run your workouts.", "submit": "Sign in" },
-    "register": { "title": "Create your account", "description": "Save your workouts and session history.", "submit": "Create account" },
+    "login": { "title": "Welcome back", "description": "Sign in to run your workouts.", "submit": "Sign in", "metaDescription": "Sign in to Gradus to run your saved interval workouts and check your history." },
+    "register": { "title": "Create your account", "description": "Save your workouts and session history.", "submit": "Create account", "metaDescription": "Create a free Gradus account to save your interval workouts and session history." },
     "google": "Continue with Google",
     "hasAccount": "Already have an account?",
     "noAccount": "New here?",
@@ -139,6 +141,20 @@
     "items": "Free plan: at most {count} exercises per workout.",
     "tags": "Free plan: at most {count} tags."
   },
+  "refund": {
+    "title": "Refund policy",
+    "metaDescription": "Gradus refund policy: request a full refund within 14 days of buying Pro or AI Coach.",
+    "guarantee": "14-day money-back guarantee",
+    "intro": "If Gradus Pro or AI Coach isn’t right for you, you can request a full refund within 14 calendar days of purchase. Each purchase has its own 14-day window.",
+    "how": "How to request a refund",
+    "instructions": "Open the support link in your Paddle receipt or use the button below. Find your purchase using the email address you used at checkout, then select “Request refund”. Paddle processes the refund to your original payment method.",
+    "request": "Request a refund",
+    "access": "What happens to my workouts?",
+    "changes": "You keep your saved workouts, plans and history. Once Paddle approves a full refund, the free limits return for that product only. You can buy it again at any time.",
+    "partial": "You keep paid access while a request is pending, if it’s declined or if only part of the price is refunded.",
+    "rights": "This guarantee does not limit your statutory consumer rights.",
+    "paddle": "Paddle’s refund policy"
+  },
   "upgrade": {
     "title": "Upgrade to Pro",
     "proTitle": "Your Pro plan",
@@ -227,6 +243,11 @@
     "freeMaxItems": "Free plan: at most 3 exercises per workout.",
     "generic": "Something went wrong. Please try again.",
     "retry": "Please try again.",
+    "notFoundTitle": "Page not found",
+    "notFound": "The page you asked for does not exist.",
+    "errorTitle": "Something went wrong",
+    "error": "Please try again in a moment.",
+    "backHome": "Back to the start",
     "saveWorkout": "Could not save the workout",
     "deleteWorkout": "Could not delete the workout",
     "saveExercise": "Could not save the exercise",
@@ -250,6 +271,55 @@
       "checkout_unavailable": "The checkout is not available right now. Please try again.",
       "already_coach": "You already have AI Coach.",
       "already_pro": "You already have Pro."
+    }
+  },
+  "landing": {
+    "title": "Interval workout timer with voice cues",
+    "description": "Build interval workouts from timed and rep exercises. The timer announces every change. Free plan, English and Czech, works as an offline app.",
+    "hero": {
+      "kicker": "Interval timer for phone and desktop",
+      "title": "The interval timer that keeps the rhythm for you",
+      "subtitle": "Build a workout from exercises and rests, press start, and let the timer announce every change. For HIIT, Tabata and circuit training, at home or in the gym.",
+      "exampleName": "Full-body circuit",
+      "freeNote": "Free to start. No app store needed."
+    },
+    "steps": {
+      "title": "How it works",
+      "items": {
+        "build": { "title": "Build a workout", "text": "Pick exercises from the catalogue or type your own. Set the work time or reps and the rest after each one." },
+        "run": { "title": "Press start", "text": "A short countdown, then the timer counts down every exercise and rest. Pause, skip or stop at any time." },
+        "history": { "title": "Check your history", "text": "Every finished or stopped session is saved with its name, date and duration." }
+      }
+    },
+    "features": {
+      "title": "What Gradus does",
+      "items": {
+        "timer": { "title": "Timed and rep exercises", "text": "Set an exercise by seconds or by reps, each with its own rest. HIIT, Tabata and circuits all fit." },
+        "rounds": { "title": "Rounds with a longer break", "text": "Repeat the whole set as many rounds as you like, with a longer break between rounds." },
+        "voice": { "title": "Voice and beeps", "text": "A voice starts each exercise, a chime marks every rest, and beeps count the last seconds, so you never watch the clock." },
+        "offline": { "title": "Installs like an app", "text": "Add it to your Home Screen from the browser. It runs offline and keeps the screen on during a workout." },
+        "library": { "title": "About 100 exercises", "text": "Bodyweight exercises in 7 categories, from warm-up to core, plus your own saved ones." },
+        "coach": { "title": "AI Coach", "text": "Answer a few questions about your goal, level and equipment and get a routine or a weekly program." },
+        "languages": { "title": "English and Czech", "text": "The interface and the spoken cues come in both languages." }
+      }
+    },
+    "pricing": {
+      "title": "Simple pricing",
+      "free": "Free",
+      "pro": "Pro",
+      "freeNote": "For as long as you like.",
+      "note": "Paid plans are one-time payments. No subscription."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "free": { "question": "Is Gradus free?", "answer": "Yes. The free plan lets you save 3 workouts with 3 exercises and 3 rounds each. Pro removes these limits with a one-time payment." },
+        "appstore": { "question": "Do I need the App Store or Google Play?", "answer": "No. Open Gradus in your browser and add it to your Home Screen. It then starts and runs like an app." },
+        "offline": { "question": "Does it work offline?", "answer": "Once you have installed it from the browser, yes. Gradus then runs without a connection." },
+        "difference": { "question": "What is the difference between Pro and AI Coach?", "answer": "Pro removes the limits on the workouts you build yourself. AI Coach writes routines and weekly programs for you. They are sold separately, each as a one-time payment." },
+        "account": { "question": "Do I need an account?", "answer": "Yes. Your workouts and history are tied to your account, so you can sign in on another device and continue." },
+        "subscription": { "question": "Is it a subscription?", "answer": "No. Pro and AI Coach are one-time payments, covered by a 14-day money-back guarantee." }
+      }
     }
   },
   "exercises": {

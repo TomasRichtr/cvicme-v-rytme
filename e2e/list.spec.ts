@@ -33,7 +33,8 @@ test('lists the seeded routines', async ({ page }) => {
     }
   }
   // Every other button centres its content too, a stretched one ("Start") its icon and label together.
-  await expectCentered(page.getByRole('button', { name: /theme$|^Switch to|^Account menu$/ }))
+  await expectCentered(page.getByRole('button', { name: /theme$|^Account menu$/ }))
+  await expectCentered(page.getByRole('link', { name: /^Switch to/ }))
   await expectCentered(page.getByRole('link', { name: /^(Start|New workout)$/ }))
   await expectAccessible(page)
 

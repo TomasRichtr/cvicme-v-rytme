@@ -144,6 +144,25 @@ export const checkoutOrder = pgTable('checkout_order', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 })
 
+// Paddle may deliver an approval before the purchase, so transactionId cannot require an existing order.
+export const checkoutRefund = pgTable(
+  'checkout_refund',
+  {
+    eventId: text('event_id').primaryKey(),
+    adjustmentId: text('adjustment_id').notNull(),
+    transactionId: text('transaction_id').notNull(),
+    status: text('status').$type<'pending_approval' | 'approved' | 'rejected'>().notNull(),
+    type: text('type').$type<'full' | 'partial'>().notNull(),
+    amount: integer('amount').notNull(),
+    currency: text('currency').notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull()
+  },
+  table => [
+    uniqueIndex('checkout_refund_adjustment_status_idx').on(table.adjustmentId, table.status),
+    index('checkout_refund_transaction_idx').on(table.transactionId)
+  ]
+)
+
 export const rateLimit = pgTable('rateLimit', {
   id: text('id').primaryKey(),
   key: text('key').notNull(),

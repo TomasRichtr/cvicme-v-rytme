@@ -17,14 +17,22 @@ export const paddleConfig = (): PaddleConfig => ({
 
 export type CompletedOrder = { product: CheckoutProduct, eventId: string, transactionId: string, userId: string | null, email: string | null, amount: number, currency: string }
 
-// Paddle's SDKs allow five seconds; the wider window covers clock drift, and a replay changes nothing (`completeOrder`).
+// Paddle's SDKs allow five seconds; the wider window covers clock drift, and a replay changes nothing.
 const SIGNATURE_MAX_AGE_MS = 5 * 60_000
 const REQUEST_TIMEOUT_MS = 10_000
 // Only the dev server reads this header, where it stands in for a configured Paddle account; a build compiles the branch away.
 const MOCK_HEADER = 'x-checkout-mock'
 export const MOCK_TRANSACTION_ID = 'txn_e2e_checkout_mock'
 
-const envelopeSchema = z.object({ event_id: z.string().regex(/^evt_[a-z\d]+$/), event_type: z.string(), data: z.unknown() })
+const envelopeSchema = z.object({ event_id: z.string().regex(/^evt_[a-z\d]+$/), event_type: z.string(), occurred_at: z.unknown().optional(), data: z.unknown() })
+const refundSchema = z.object({
+  id: z.string().regex(/^adj_[a-z\d]+$/),
+  transaction_id: z.string().regex(/^txn_[a-z\d]+$/),
+  status: z.enum(['pending_approval', 'approved', 'rejected']),
+  type: z.enum(['full', 'partial']).nullable(),
+  currency_code: z.string().length(3),
+  totals: z.object({ total: z.string().regex(/^\d+$/).transform(Number) })
+})
 // A completed line item's price determines what to unlock.
 const transactionSchema = z.object({
   id: z.string().regex(/^txn_[a-z\d]+$/),
@@ -57,10 +65,27 @@ export const hasValidPaddleSignature = (rawBody: string, header: string | undefi
   return timingSafeEqual(Buffer.from(digest), Buffer.from(h1))
 }
 
-// The order in a `transaction.completed` event, or `null` for every other event. A payload that cannot be read throws,
-// so the caller answers 500 and Paddle sends a completed transaction again instead of losing it.
-export const toCompletedOrder = (rawBody: string, priceIds: PriceIds): CompletedOrder | null => {
-  const { event_id, event_type, data } = envelopeSchema.parse(JSON.parse(rawBody))
+const parseRefund = (data: unknown, eventId: string, occurredAt: unknown) => {
+  if (z.object({ action: z.string() }).parse(data).action !== 'refund') return null
+  const refund = refundSchema.parse(data)
+  return {
+    eventId,
+    occurredAt: z.iso.datetime({ offset: true }).parse(occurredAt),
+    adjustmentId: refund.id,
+    transactionId: refund.transaction_id,
+    status: refund.status,
+    type: refund.type ?? 'partial',
+    amount: refund.totals.total,
+    currency: refund.currency_code
+  }
+}
+
+export type RefundEvent = NonNullable<ReturnType<typeof parseRefund>>
+
+// Ignore unrelated events. Throw on unreadable purchases or refunds so Paddle retries them.
+export const toCheckoutEvent = (rawBody: string, priceIds: PriceIds): CompletedOrder | RefundEvent | null => {
+  const { event_id, event_type, occurred_at, data } = envelopeSchema.parse(JSON.parse(rawBody))
+  if (event_type === 'adjustment.created' || event_type === 'adjustment.updated') return parseRefund(data, event_id, occurred_at)
   if (event_type !== 'transaction.completed') return null
   const transaction = transactionSchema.parse(data)
   if (transaction.status !== 'completed') return null

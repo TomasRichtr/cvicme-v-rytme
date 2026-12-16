@@ -14,6 +14,7 @@ const errorToast = useErrorToast()
 const route = useRoute()
 const { t } = useI18n()
 const translate = useTranslate()
+const localePath = useLocalePath()
 const { isGoogleAuthEnabled } = useRuntimeConfig().public
 const isSubmitting = shallowRef(false)
 const isRegistering = computed(() => props.mode === 'register')
@@ -34,7 +35,7 @@ const fields = computed<AuthField[]>(() => {
 
 const schema = computed(() => translateSchema(isRegistering.value ? registerSchema : loginSchema, translate))
 const providers = computed<ButtonProps[]>(() => (isGoogleAuthEnabled ? [{ label: t('auth.google'), icon: 'i-simple-icons-google', size: 'xl', onClick: signInWithGoogle }] : []))
-const switchTarget = computed(() => ({ path: isRegistering.value ? '/login' : '/register', query: route.query }))
+const switchTarget = computed(() => ({ path: localePath(isRegistering.value ? 'login' : 'register'), query: route.query }))
 
 const copy = computed(() => {
   if (isRegistering.value) return { title: t('auth.register.title'), description: t('auth.register.description'), submit: t('auth.register.submit') }

@@ -23,5 +23,5 @@ export const signInWithGoogle = async (): Promise<void> => {
 
 export const signOut = async (): Promise<void> => {
   await $fetch('/api/auth/sign-out', { method: 'POST' })
-  await navigateTo('/login', { external: true })
+  await navigateTo(useLocalePath()('login'), { external: true })
 }

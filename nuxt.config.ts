@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     '/**': {
       headers: {
         'x-content-type-options': 'nosniff',
-        'referrer-policy': 'no-referrer',
+        'referrer-policy': 'strict-origin-when-cross-origin',
         'x-frame-options': 'DENY',
         'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
         'cross-origin-opener-policy': 'same-origin',
@@ -43,7 +43,8 @@ export default defineNuxtConfig({
         'x-dns-prefetch-control': 'off'
       }
     },
-    '/run/**': { ssr: false }
+    // The player shell is the same for every routine, so search engines get nothing to index from it.
+    '/run/**': { ssr: false, headers: { 'x-robots-tag': 'noindex' } }
   },
 
   compatibilityDate: '2026-12-03',
@@ -58,13 +59,15 @@ export default defineNuxtConfig({
   },
 
   i18n: {
+    // Each language keeps its own URL so search engines can index both; override with NUXT_PUBLIC_I18N_BASE_URL.
+    baseUrl: 'https://cvicme-v-rytme.vercel.app',
     locales: [
       { code: 'en', language: 'en-US', file: 'en.json', name: 'English' },
       { code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' }
     ],
     defaultLocale: 'en',
-    strategy: 'no_prefix',
-    detectBrowserLanguage: { useCookie: true, cookieKey: 'i18n_locale' },
+    strategy: 'prefix_except_default',
+    detectBrowserLanguage: { useCookie: true, cookieKey: 'i18n_locale', redirectOn: 'no prefix' },
     langDir: 'locales'
   },
 
@@ -79,6 +82,7 @@ export default defineNuxtConfig({
       background_color: '#FFFFFF',
       display: 'standalone',
       orientation: 'portrait',
+      id: '/',
       start_url: '/',
       icons: [
         { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },

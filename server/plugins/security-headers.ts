@@ -36,5 +36,9 @@ export default defineNitroPlugin((nitroApp) => {
 
   nitroApp.hooks.hook('beforeResponse', (event) => {
     event.node.res.removeHeader('x-powered-by')
+    // Only the public address belongs in a search index; previews and local runs serve the same content.
+    const siteHost = URL.parse(useRuntimeConfig(event).public.i18n.baseUrl)?.host
+    const requestHosts = [getRequestHost(event), getRequestHost(event, { xForwardedHost: true })]
+    if (siteHost && !requestHosts.includes(siteHost)) setResponseHeader(event, 'x-robots-tag', 'noindex')
   })
 })

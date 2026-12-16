@@ -1,9 +1,12 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const { data } = await useCurrentAccount()
+const isGuest = computed(() => !data.value?.user)
 
-useHead({ title: () => t('nav.workouts') })
+useHead({ title: () => (isGuest.value ? t('landing.title') : t('nav.workouts')) })
 </script>
 
 <template>
-  <WorkoutList />
+  <WorkoutList v-if="!isGuest" />
+  <LandingPage v-else />
 </template>

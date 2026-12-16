@@ -42,7 +42,7 @@ and keep every session in your history.
 
 ### Locales
 
-The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English; the `EN` / `CS` switcher in the header calls `setLocale`, which stores the choice in that cookie. URLs never change (`strategy: 'no_prefix'`). The switcher calls `setLocale` from the header on tablet and desktop and from the account menu on phones. All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
+The interface is available in English and Czech. On the first visit the language is picked from the `i18n_locale` cookie, then from the browser's `Accept-Language` header, and defaults to English. Each language has its own URL: English pages are unprefixed, Czech pages live under `/cs`. An unprefixed URL redirects to the visitor's language, a prefixed one never does, so every page serves the same content to everyone else — search engines included, since they send neither a cookie nor `Accept-Language`. The `EN` / `CS` switcher links to the same page in the other language and stores the choice in the cookie; it sits in the header on tablet and desktop and in the account menu on phones. All strings live in `i18n/locales/en.json` and `i18n/locales/cs.json`, nested by feature — exercise names under `exercises.<key>.name`. To add a string, add the same key to both files and use `$t('group.key')` in templates or `const { t } = useI18n()` in scripts. Counted things use plural messages (`$t('workouts.rounds', n)`); Czech needs the `one | few | many | other` forms (rule in `i18n/plural.ts`). Zod schemas carry message *keys* (`errors.*`) that are translated where the message is displayed, because `shared/` and `server/` code has no locale.
 
 ## Free plan and Pro
 
@@ -82,12 +82,14 @@ Migration `0007` preserves unlimited Coach access for accounts already on Pro an
 - **Purchase.** Signed-in clients send `{ "product": "pro" }` or `{ "product": "coach" }` to `POST /api/checkout`. An empty request from older clients still selects Pro. The server chooses the price and account and returns `{ transactionId, clientToken, sandbox }`. An owned product returns `409`. Each product requires its own price ID and the shared Paddle settings. Coach also needs a configured model. Unavailable checkout returns `503` and a provider failure returns `502`.
 - **Checkout.** The purchase button loads Paddle.js on demand and opens the transaction. The buyer returns to the product page with `?checkout=success`. While awaiting confirmation, the page hides the offer and checks `/api/me` every three seconds for up to a minute. The buyer can also choose **Check again**.
 - **Webhook.** `POST /api/webhooks/paddle` verifies the raw body against `Paddle-Signature` using HMAC-SHA256. An invalid signature returns `401`. For `transaction.completed`, the server matches positive-quantity line items to exactly one configured product. It looks up the account by `custom_data.userId` with a case-insensitive email fallback. It records the product in `checkout_order` and sets `plan = 'pro'` or `has_coach = true` in one database transaction. Unique event and transaction IDs make replays harmless. Unmatched orders are recorded without granting access.
-- **Choices you may want to revisit.** Paddle's SDKs refuse signatures older than five seconds; this app allows five minutes, because a replay is harmless here and a clock difference must not lose a paid order. `transaction.paid`, which arrives about a second earlier, is not handled: Paddle recommends `transaction.completed` for one-off charges. Refunds do not revoke access automatically.
+- **Refunds.** Both offers link to the public [refund policy](app/pages/refund-policy.vue) at `/refund-policy` (English and Czech). Gradus offers a 14-day money-back guarantee. Buyers can use their receipt or [Paddle support](https://paddle.net/). Honor the guarantee through **Transactions → select the purchase → Refund** if a request needs manual handling. Paddle processes the payment. Gradus does not automatically approve requests or restrict statutory rights.
+- **Access after a refund.** Subscribe to both [adjustment.created](https://developer.paddle.com/webhooks/adjustments/adjustment-created/) and [adjustment.updated](https://developer.paddle.com/webhooks/adjustments/adjustment-updated/). The signed webhook saves each refund status once in `checkout_refund`. Only approved refunds covering the whole payment mark the original order as `refunded`. The user loses that product's paid benefits unless another completed purchase covers it. Other products, complimentary access, saved workouts, plans and history are unaffected. A refund arriving before the purchase prevents that order from granting access. Chargebacks and credits are separate adjustments and are ignored.
+- **Choices you may want to revisit.** Paddle's SDKs refuse signatures older than five seconds; this app allows five minutes, because a replay is harmless here and a clock difference must not lose a paid order. `transaction.paid`, which arrives about a second earlier, is not handled: Paddle recommends `transaction.completed` for one-off charges.
 
-To exercise signed webhooks locally, stop any existing dev server, run the local database migrations and use the following command. It tests each product on a throwaway account, including replay handling, weekly limits and repeat purchases. The dummy secret is for this local run only.
+To exercise signed webhooks locally, stop any existing dev server, run the local database migrations and use the following command. It tests each product on a throwaway account, including refunds, replay handling, weekly limits and repeat purchases. The dummy secret is for this local run only.
 
 ```sh
-PADDLE_API_KEY= PADDLE_SANDBOX=true PADDLE_PRO_PRICE_ID=pri_gradustest PADDLE_COACH_PRICE_ID=pri_coachtest PADDLE_WEBHOOK_SECRET=local_integration_test npm run test:e2e -- checkout.spec.ts --project=desktop-light --workers=1
+NUXT_PORT=3010 E2E_BASE_URL=http://localhost:3010 BETTER_AUTH_URL=http://localhost:3010 PADDLE_API_KEY= PADDLE_SANDBOX=true PADDLE_PRO_PRICE_ID=pri_gradustest PADDLE_COACH_PRICE_ID=pri_coachtest PADDLE_WEBHOOK_SECRET=local_integration_test npm run test:e2e -- checkout.spec.ts --project=desktop-light --workers=1
 ```
 
 ### Paddle setup
@@ -98,11 +100,12 @@ Start with a sandbox account: it works from `localhost` and moves no real money.
 2. Under **Checkout → Checkout configuration**, set the **Default payment link** to the app's own address ending in `/upgrade`. Paddle refuses to create transactions until it is set; sandbox accepts any address, a live account only an approved domain.
 3. Under **Catalog → Products**, create each product in the table above. Add one one-time USD price per product with minimum and maximum quantity 1. Copy each price ID (`pri_…`) into the matching setting. Both products share the same credentials and webhook.
 4. Under **My account → Settings → Authentication**, create an API key with the *Transaction → Write* permission (`PADDLE_API_KEY`) and, on the **Client-side tokens** tab, a client-side token (`PADDLE_CLIENT_TOKEN`; it starts with `test_` in sandbox).
-5. Under **Events → Notifications**, create a destination of type URL that points at `https://<app>/api/webhooks/paddle` and subscribes to `transaction.completed` only. Open **Edit destination** in its menu and copy the secret key into `PADDLE_WEBHOOK_SECRET`.
+5. Under **Events → Notifications**, create a destination of type URL that points at `https://<app>/api/webhooks/paddle` and subscribes to `transaction.completed`, `adjustment.created` and `adjustment.updated`. Open **Edit destination** in its menu and copy the secret key into `PADDLE_WEBHOOK_SECRET`.
 6. Set `PADDLE_SANDBOX=true` and restart the dev server. When using separate Sandbox overrides, run `npm run dev -- --dotenv .env --dotenv .env.sandbox` and keep all Paddle settings in the Sandbox file.
 7. Paddle can only call a public address. To try the webhook locally, forward it with a tunnel such as `hookdeck listen 3000 paddle --path /api/webhooks/paddle` and use the address the tunnel prints as the destination.
 8. Pay with one of [Paddle's test cards](https://developer.paddle.com/concepts/payment-methods/card). The transaction should appear in **Transactions**, the server log should say `[checkout] txn_… granted`, and the purchased product should appear as active in the account menu. The [webhook simulator](https://developer.paddle.com/webhooks/simulator/test-webhooks) sends the same requests without a checkout.
-9. Going live: create a live account and pass its verification, recreate the products, key, token and destination there with live values (`PADDLE_SANDBOX` empty, a token starting with `live_`, a destination for the public address with its own secret), and get the domain approved under **My account → Settings → Website approval**. Then work through [Paddle's go-live checklist](https://developer.paddle.com/build/go-live-checklist).
+9. To test refunds, open **Transactions** in Sandbox, choose the test order and select **Refund → Full refund**. Check that the product stays active while pending. [Sandbox approves refunds every ten minutes](https://developer.paddle.com/webhooks/adjustments/adjustment-updated/). After approval, reload the product page and verify that the offer returns and the other purchase remains active.
+10. Going live: create a live account and pass its verification, recreate the products, key, token and destination there with live values (`PADDLE_SANDBOX` empty, a token starting with `live_`, a destination for the public address with its own secret), and get the domain approved under **My account → Settings → Website approval**. Then work through [Paddle's go-live checklist](https://developer.paddle.com/build/go-live-checklist).
 
 ## End-to-end tests
 
@@ -129,11 +132,12 @@ The `setup` project (`e2e/global.setup.ts`) signs in once and keeps the session 
 | `COACH_MODEL` | for the Coach | Model id at that endpoint, for example a small fast model such as `gpt-5-mini`. |
 | `COACH_REASONING_EFFORT` | no | `none`, `minimal`, `low`, `medium` or `high`: caps the thinking of a reasoning model so a plan arrives in seconds. Leave it empty for a model that rejects the parameter. |
 | `PADDLE_API_KEY` | for payments | Paddle API key with the *Transaction → Write* permission. Sandbox keys contain `_sdbx`. Shared by both products. |
-| `PADDLE_WEBHOOK_SECRET` | for payments | Secret key of the Paddle notification destination that reports completed transactions to `/api/webhooks/paddle`. |
+| `PADDLE_WEBHOOK_SECRET` | for payments | Secret key of the Paddle notification destination that reports completed transactions and refund adjustments to `/api/webhooks/paddle`. |
 | `PADDLE_CLIENT_TOKEN` | for payments | Paddle client-side token that opens the checkout: `test_…` in sandbox, `live_…` live. It is public by design. |
 | `PADDLE_PRO_PRICE_ID` | for Pro | One-time $2.99 price ID (`pri_…`). |
 | `PADDLE_COACH_PRICE_ID` | for AI Coach | Separate one-time $4.99 price ID (`pri_…`). |
 | `PADDLE_SANDBOX` | for payments | `true` while the values above are sandbox ones. Empty for live. |
+| `NUXT_PUBLIC_I18N_BASE_URL` | for search engines | Public address of the app (no trailing slash), used for canonical URLs, `hreflang`, `sitemap.xml` and `robots.txt`. Defaults to the Vercel URL; set it when the app gets its own domain. Requests to any other host get `X-Robots-Tag: noindex`. |
 
 ## Deploy
 
@@ -150,10 +154,21 @@ The app is a standard Nuxt project, so any Node host or Vercel works.
 Create OAuth credentials in Google Cloud Console and set the authorized redirect URI to
 `<BETTER_AUTH_URL>/api/auth/callback/google` (for localhost use `http://localhost:3000/api/auth/callback/google`).
 
+## Search engines
+
+Signed-out visitors get a landing page at `/` (Czech at `/cs`), and the sign-in, sign-up and refund-policy pages are public as well. Everything else sits behind the login.
+
+- **Languages** — English and Czech have separate URLs that point to each other with `hreflang` (`useLocaleHead` in `app/composables/useAppHead.ts`).
+- **`robots.txt` and `sitemap.xml`** — served by `server/routes/`; the sitemap lists the public pages in both languages.
+- **Previews and local runs** — `server/plugins/security-headers.ts` sends `X-Robots-Tag: noindex` unless the request's host is `NUXT_PUBLIC_I18N_BASE_URL`, so only the public address gets indexed.
+- **Unknown addresses** return a real 404 page (`app/error.vue`); the workout player (`/run/…`) is `noindex` through `routeRules`.
+
+To show up in results, add the site to Google Search Console (submit `sitemap.xml`), Bing Webmaster Tools and, for Czech visitors, Seznam Webmaster.
+
 ## Security
 
 - **Brute-force protection** — sign-in limits live in Postgres (`rateLimit` table), so they hold across serverless instances: 5 password sign-ins per minute and 5 sign-ups per 10 minutes per IP (HTTP 429 with `X-Retry-After`).
-- **Browser hardening (production build only)** — a strict Content-Security-Policy with a per-request nonce (`server/plugins/security-headers.ts`) plus `nosniff`, no framing, `no-referrer`, Permissions-Policy and COOP/CORP headers (`routeRules` in `nuxt.config.ts`). Dev mode is exempt because Vite and DevTools inject inline scripts.
+- **Browser hardening (production build only)** — a strict Content-Security-Policy with a per-request nonce (`server/plugins/security-headers.ts`) plus `nosniff`, no framing, `strict-origin-when-cross-origin` referrers, Permissions-Policy and COOP/CORP headers (`routeRules` in `nuxt.config.ts`). Dev mode is exempt because Vite and DevTools inject inline scripts.
   Browsers report exactly one blocked `eval` per page: valibot (bundled in Nuxt UI) probes for JIT support and falls back to its interpreter. That one is harmless; anything else in the console deserves a look.
 - **API** — responses are `no-store`; request bodies above 64 KiB are rejected with 413.
 - **Checkout** — the Content-Security-Policy makes three exceptions for Paddle: its script (`cdn.paddle.com`), its stylesheet (`cdn.paddle.com` and `sandbox-cdn.paddle.com`) and the frame the checkout runs in (`*.paddle.com`). Both product pages load the script only when the buyer clicks the purchase button. Paddle Retain, which Paddle.js tries to load from `public.profitwell.com` in live accounts, stays blocked: it is about subscription recovery, not a one-time purchase. See [Payments](#payments).

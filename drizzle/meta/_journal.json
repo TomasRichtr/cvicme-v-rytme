@@ -57,6 +57,13 @@
       "when": 1797435891212,
       "tag": "0007_ai_coach_purchase",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797441366844,
+      "tag": "0008_checkout_refunds",
+      "breakpoints": true
     }
   ]
 }

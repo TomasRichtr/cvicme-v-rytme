@@ -12,6 +12,7 @@ const props = defineProps<{
 const emit = defineEmits<{ restart: [] }>()
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const toast = useToast()
 const errorToast = useErrorToast()
 
@@ -25,7 +26,7 @@ const isProgram = computed(() => props.plan.routines.length > 1)
 const leave = async (): Promise<void> => {
   const tag = props.scope === 'plan' ? programTag(props.plan.routines) : undefined
   toast.add({ title: t('coach.savedToast', savedIndexes.value.length), color: 'success', icon: 'i-lucide-circle-check' })
-  await navigateTo({ path: '/', query: tag ? { tag } : {} })
+  await navigateTo({ path: localePath('/'), query: tag ? { tag } : {} })
 }
 
 // One request at a time. A refused routine (no slot left on the free plan, a tag limit) is reported by its toast and

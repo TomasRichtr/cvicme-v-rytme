@@ -7,6 +7,7 @@ const props = defineProps<{
 }>()
 
 const { t, locale, locales, setLocale } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 const colorMode = useColorMode()
 const isMounted = useMounted()
@@ -56,12 +57,12 @@ const items = computed<DropdownMenuItem[][]>(() => [
     label: t(data.value?.isPro ? 'upgrade.proTitle' : 'upgrade.title'),
     icon: 'i-lucide-crown',
     // Keep the payment return query while Paddle confirms the purchase.
-    to: route.path === '/upgrade' && !data.value?.isPro ? route.fullPath : '/upgrade'
+    to: route.path === localePath('/upgrade') && !data.value?.isPro ? route.fullPath : localePath('/upgrade')
   }],
   [{
     label: t(data.value?.hasCoach ? 'coachUpgrade.ownedTitle' : 'coachUpgrade.title'),
     icon: 'i-lucide-bot',
-    to: route.path === '/upgrade/coach' && !data.value?.hasCoach ? route.fullPath : '/upgrade/coach'
+    to: route.path === localePath('/upgrade/coach') && !data.value?.hasCoach ? route.fullPath : localePath('/upgrade/coach')
   }],
   ...(props.preferences ? preferenceGroups.value : []),
   [{ label: t('nav.signOut'), icon: 'i-lucide-log-out', onSelect: signOut }]

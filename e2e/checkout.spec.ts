@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Route } from '@playwright/test'
+import { expect, type APIRequestContext, type Locator, type Page, type Route } from '@playwright/test'
 import { createHmac, randomUUID } from 'node:crypto'
 import { DEFAULT_COACH_FORM, FREE_COACH_PROMPTS_PER_WEEK } from '../shared/coach/schema'
 import { COACH_MOCK } from './support/coach'
@@ -126,9 +126,21 @@ test('lets only Paddle report a purchase, and only an account start one', async 
   expect(await report({ 'Paddle-Signature': `ts=${Math.floor(Date.now() / 1000)};h1=${'a'.repeat(64)}` })).toBe(401)
 })
 
+const requireLocalWebhook = (baseURL?: string) => {
+  test.skip(test.info().project.name !== 'desktop-light' || process.env.PADDLE_WEBHOOK_SECRET !== 'local_integration_test' || !['http://localhost:3000', 'http://localhost:3010'].includes(baseURL ?? ''), 'Local test destination only')
+}
+
+const sendWebhook = async (sender: APIRequestContext, data: string) => {
+  const ts = Math.floor(Date.now() / 1000)
+  const digest = createHmac('sha256', 'local_integration_test').update(`${ts}:${data}`).digest('hex')
+  const response = await sender.post('/api/webhooks/paddle', { data, headers: { 'Content-Type': 'application/json', 'Paddle-Signature': `ts=${ts};h1=${digest}` } })
+  expect(response.status(), await response.text()).toBe(200)
+  return response.json()
+}
+
 for (const product of ['pro', 'coach'] as const) {
   test(`unlocks only ${product} once through a signed webhook and refreshes the return page`, async ({ playwright, page, baseURL }) => {
-    test.skip(test.info().project.name !== 'desktop-light' || process.env.PADDLE_WEBHOOK_SECRET !== 'local_integration_test' || !['http://localhost:3000', 'http://localhost:3010'].includes(baseURL ?? ''), 'Local test destination only')
+    requireLocalWebhook(baseURL)
     const state = await freshAccount(baseURL)
     await page.context().clearCookies()
     await page.context().addCookies(state.cookies)
@@ -148,11 +160,7 @@ for (const product of ['pro', 'coach'] as const) {
           details: { line_items: [{ price_id: priceId, quantity: 1 }], totals: { grand_total: coach ? '499' : '299', currency_code: 'USD' } }
         }
       })
-      const ts = Math.floor(Date.now() / 1000)
-      const digest = createHmac('sha256', 'local_integration_test').update(`${ts}:${data}`).digest('hex')
-      const response = await sender.post('/api/webhooks/paddle', { data, headers: { 'Content-Type': 'application/json', 'Paddle-Signature': `ts=${ts};h1=${digest}` } })
-      expect(response.status(), await response.text()).toBe(200)
-      return response.json()
+      return sendWebhook(sender, data)
     }
     try {
       expect(await report('pri_other')).toEqual({ ignored: true })
@@ -160,6 +168,7 @@ for (const product of ['pro', 'coach'] as const) {
       expect(await report(priceId)).toEqual({ outcome: 'granted' })
       expect(await report(priceId)).toEqual({ outcome: 'replay' })
       await expect(page.getByText(coach ? 'Thanks! AI Coach is now active.' : 'Thanks, you\'re Pro.')).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Request a refund' })).toHaveAttribute('href', 'https://paddle.net/')
       expect(await (await page.request.get('/api/me')).json()).toMatchObject({ isPro: !coach, hasCoach: coach })
       expect((await page.request.post('/api/checkout', { headers, data: coach ? { product } : undefined })).status()).toBe(409)
       expect((await page.request.post('/api/checkout', { headers, data: { product: coach ? 'pro' : 'coach' } })).status()).toBe(200)
@@ -181,3 +190,84 @@ for (const product of ['pro', 'coach'] as const) {
     }
   })
 }
+
+test('shows the guarantee for both purchases and lets guests read the policy in English and Czech', async ({ page }) => {
+  for (const path of ['/upgrade', '/upgrade/coach']) {
+    await visit(page, path)
+    await expect(page.getByRole('link', { name: '14-day money-back guarantee' })).toHaveAttribute('href', '/refund-policy')
+    await expect(page.getByRole('link', { name: 'Request a refund' })).toHaveCount(0)
+  }
+  await page.context().clearCookies()
+  await visit(page, '/refund-policy')
+  await expect(page.getByRole('heading', { level: 1, name: 'Refund policy' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Request a refund' })).toHaveAttribute('href', 'https://paddle.net/')
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Switch to Czech' }).click()
+  await expect(page).toHaveURL(/\/cs\/refund-policy$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Podmínky vrácení peněz' })).toBeVisible()
+})
+
+test('applies signed refunds to just the original purchase and preserves saved workouts', async ({ playwright, baseURL, request }) => {
+  requireLocalWebhook(baseURL)
+  const headers = { ...CHECKOUT_MOCK, ...COACH_MOCK }
+  const account = await playwright.request.newContext({ baseURL, storageState: await freshAccount(baseURL), extraHTTPHeaders: headers })
+  const me = async () => (await account.get('/api/me')).json()
+  const { user } = await me()
+  const id = () => randomUUID().replaceAll('-', '')
+  const report = (event_type: string, data: object) => sendWebhook(request, JSON.stringify({
+    event_id: `evt_${id()}`, occurred_at: new Date().toISOString(), event_type, data
+  }))
+  const buy = (transaction: string, product: 'pro' | 'coach') => report('transaction.completed', {
+    id: transaction, status: 'completed', custom_data: { userId: user.id },
+    details: {
+      line_items: [{ price_id: product === 'pro' ? 'pri_gradustest' : 'pri_coachtest', quantity: 1 }],
+      totals: { grand_total: product === 'pro' ? '299' : '499', currency_code: 'USD' }
+    }
+  })
+  const pro = `txn_${id()}`
+  const coach = `txn_${id()}`
+  const refund = (transaction_id: string, total: string, type = 'full') => ({
+    id: `adj_${id()}`, transaction_id, action: 'refund', status: 'approved', type, totals: { total }, currency_code: 'USD'
+  })
+  try {
+    await buy(pro, 'pro')
+    await buy(coach, 'coach')
+    const workout = {
+      name: 'Pro workout', rounds: 5, roundBreakSeconds: 30,
+      items: [{ exercise: { type: 'catalog', key: 'squat' }, mode: 'time', durationSeconds: 20, restSeconds: 10 }]
+    }
+    expect((await account.post('/api/workouts', { data: workout })).ok()).toBe(true)
+    const declined = refund(pro, '299')
+    await report('adjustment.created', { ...declined, status: 'pending_approval' })
+    await report('adjustment.updated', { ...declined, status: 'rejected' })
+    const pending = refund(pro, '299')
+    await report('adjustment.created', { ...pending, status: 'pending_approval' })
+    expect(await me()).toMatchObject({ isPro: true, hasCoach: true })
+    expect(await report('adjustment.updated', pending)).toEqual({ outcome: 'refunded' })
+    expect(await me()).toMatchObject({ isPro: false, hasCoach: true })
+    expect(await (await account.get('/api/workouts')).json()).toMatchObject([workout])
+    expect((await account.post('/api/workouts', { data: workout })).ok()).toBe(false)
+    expect((await account.post('/api/checkout', { data: { product: 'pro' } })).status()).toBe(200)
+    await buy(`txn_${id()}`, 'pro')
+    expect(await report('adjustment.updated', pending)).toEqual({ outcome: 'replay' })
+    const partial = refund(coach, '300', 'partial')
+    await report('adjustment.created', partial)
+    await report('adjustment.updated', partial)
+    expect(await me()).toMatchObject({ isPro: true, hasCoach: true })
+    await report('adjustment.created', refund(coach, '199', 'partial'))
+    expect(await me()).toMatchObject({ isPro: true, hasCoach: false })
+    expect(await (await account.get('/api/coach/status')).json()).toMatchObject({ remaining: FREE_COACH_PROMPTS_PER_WEEK })
+    const early = `txn_${id()}`
+    await report('adjustment.updated', refund(early, '499'))
+    expect(await buy(early, 'coach')).toEqual({ outcome: 'refunded' })
+    expect(await buy(coach, 'coach')).toEqual({ outcome: 'replay' })
+    expect(await me()).toMatchObject({ isPro: true, hasCoach: false })
+    const older = `txn_${id()}`
+    await buy(older, 'coach')
+    await buy(`txn_${id()}`, 'coach')
+    await report('adjustment.created', refund(older, '499'))
+    expect(await me()).toMatchObject({ isPro: true, hasCoach: true })
+  } finally {
+    await account.dispose()
+  }
+})

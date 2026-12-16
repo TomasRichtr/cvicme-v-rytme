@@ -12,6 +12,7 @@ const props = defineProps<{ workout?: Workout }>()
 const errorToast = useErrorToast()
 const toast = useToast()
 const { t } = useI18n()
+const localePath = useLocalePath()
 const schema = translateSchema(draftPlanSchema, useTranslate())
 const isSaving = shallowRef(false)
 const isPro = await useIsPro()
@@ -99,7 +100,7 @@ const onSubmit = async ({ data }: FormSubmitEvent<DraftPlan>): Promise<void> => 
     const url = props.workout ? `/api/workouts/${props.workout.id}` : '/api/workouts'
     await $fetch(url, { method: props.workout ? 'PUT' : 'POST', body: toWorkoutPlan(data) })
     savedPlan = JSON.stringify(plan.value)
-    await navigateTo('/')
+    await navigateTo(localePath('/'))
   } catch (error) {
     errorToast(t('errors.saveWorkout'), error, t('errors.retry'))
   } finally {

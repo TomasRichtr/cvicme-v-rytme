@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTransaction, hasValidPaddleSignature, isCheckoutConfigured, toCompletedOrder as parseOrder } from './paddle'
+import { createTransaction, hasValidPaddleSignature, isCheckoutConfigured, toCheckoutEvent } from './paddle'
 
 const priceIds = { pro: 'pri_pro', coach: 'pri_coach' }
 const SIGNING_KEY = 'paddle_ntfset_01gkpjp8bkm3tm53kdgkx6sms7'
@@ -36,7 +36,7 @@ describe('hasValidPaddleSignature', () => {
 })
 
 describe('toCompletedOrder', () => {
-  const toCompletedOrder = (raw: string) => parseOrder(raw, priceIds)
+  const toCompletedOrder = (raw: string) => toCheckoutEvent(raw, priceIds)
   const line_items = [{ price_id: 'pri_pro', quantity: 1 }]
   const address = ['Buyer', 'example.invalid'].join('@')
   const completed = (data: unknown): string => JSON.stringify({ event_id: 'evt_01hv8x2axb33yr5y238zfwcn5p', event_type: 'transaction.completed', occurred_at: '2024-04-12T10:18:50Z', data })
@@ -53,18 +53,18 @@ describe('toCompletedOrder', () => {
 
   it('ignores other products and incomplete transactions', () => {
     const data = { id: 'txn_123', status: 'completed', details: { line_items } }
-    expect(parseOrder(completed(data), { ...priceIds, pro: 'pri_other' })).toBeNull()
+    expect(toCheckoutEvent(completed(data), { ...priceIds, pro: 'pri_other' })).toBeNull()
     expect(toCompletedOrder(completed({ ...data, status: 'paid' }))).toBeNull()
-    expect(() => parseOrder(completed(data), { pro: '', coach: '' })).toThrow()
+    expect(() => toCheckoutEvent(completed(data), { pro: '', coach: '' })).toThrow()
   })
 
   it('grants only the purchased product, ignoring custom product claims and empty quantities', () => {
     const item = { price_id: priceIds.coach, quantity: 1 }
     const data = { id: 'txn_123', status: 'completed', custom_data: { product: 'pro' }, details: { line_items: [item] } }
-    expect(toCompletedOrder(completed(data))?.product).toBe('coach')
+    expect(toCompletedOrder(completed(data))).toMatchObject({ product: 'coach' })
     expect(toCompletedOrder(completed({ ...data, details: { line_items: [{ ...item, quantity: 0 }] } }))).toBeNull()
     expect(toCompletedOrder(completed({ ...data, details: { line_items: [...line_items, item] } }))).toBeNull()
-    expect(() => parseOrder(completed(data), { pro: 'pri_coach', coach: 'pri_coach' })).toThrow()
+    expect(() => toCheckoutEvent(completed(data), { pro: 'pri_coach', coach: 'pri_coach' })).toThrow()
   })
 
   it('ignores every other event', () => {
@@ -126,5 +126,30 @@ describe('Paddle checkout', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ error: { code: 'invalid_field', detail: buyer.email } }, { status: 400 })))
     await expect(createTransaction(config, 'pro', buyer)).rejects.toMatchObject({ statusCode: 502 })
     expect(log).toHaveBeenCalledWith('[checkout] Paddle did not create the transaction: HTTP 400 invalid_field')
+  })
+})
+
+describe('Paddle refunds', () => {
+  const refund = { id: 'adj_123', transaction_id: 'txn_123', action: 'refund', status: 'approved', type: 'full', totals: { total: '499' }, currency_code: 'USD' }
+  const parse = (data: object, event_type = 'adjustment.created') => toCheckoutEvent(JSON.stringify({
+    event_id: 'evt_123', event_type, occurred_at: '2026-01-01T00:00:00.123456Z', data
+  }), priceIds)
+
+  it.each(['adjustment.created', 'adjustment.updated'])('reads approvals on %s using the original transaction', (eventType) => {
+    expect(parse({ ...refund, custom_data: { product: 'pro', userId: 'other' } }, eventType)).toEqual({
+      eventId: 'evt_123', occurredAt: '2026-01-01T00:00:00.123456Z', adjustmentId: 'adj_123', transactionId: 'txn_123',
+      status: 'approved', type: 'full', amount: 499, currency: 'USD'
+    })
+  })
+
+  it('ignores credits and disputes and rejects malformed refunds', () => {
+    for (const action of ['credit', 'chargeback', 'chargeback_warning']) expect(parse({ action })).toBeNull()
+    expect(() => parse({ ...refund, transaction_id: null })).toThrow()
+    expect(() => parse({ ...refund, totals: { total: '-1' } })).toThrow()
+    expect(() => parse({ ...refund, status: 'completed' })).toThrow()
+  })
+
+  it('never infers a full refund from a missing classification', () => {
+    expect(parse({ ...refund, type: null, totals: { total: '50' } })).toMatchObject({ type: 'partial', amount: 50 })
   })
 })

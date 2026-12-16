@@ -27,7 +27,8 @@ Success looks like: a routine is set up in about a minute, started with one tap,
 
 - Installed from the browser as a PWA: no app store, works offline once installed, keeps the screen on during a run, beeps even with the silent switch on. *(confirmed in README)*
 - A fixed catalogue of about 100 bodyweight exercises in 7 categories (upper body push, upper body pull, lower body, core, cardio and full body, mobility and warm-up, with equipment), plus the user's own saved exercises. It is a timer, not a video library or coaching subscription. *(confirmed in code)*
-- Bilingual EN and CS with Czech plurals; URLs never change with the language. *(confirmed in code)*
+- Bilingual EN and CS with Czech plurals; each language has its own URL (English unprefixed, Czech under `/cs`). *(confirmed in code)*
+- Signed-out visitors see a landing page at `/` and `/cs`: what the app is, how it works, limits, prices and questions, stated as facts in the brand voice. *(confirmed in code)*
 - A free plan with three clear limits (3 workouts, 3 exercises and 3 rounds each) instead of a time-limited trial. *(confirmed in README)*
 
 ## Operating Context

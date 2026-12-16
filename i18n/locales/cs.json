@@ -4,6 +4,7 @@
     "cancel": "Zrušit",
     "retry": "Zkusit znovu",
     "language": "Jazyk",
+    "ogImageAlt": "Gradus: intervalový timer s hlasovými pokyny",
     "units": { "hour": "h", "minute": "min", "second": "s" },
     "locales": { "en": { "switchTo": "Přepnout do angličtiny" }, "cs": { "switchTo": "Přepnout do češtiny" } },
     "theme": { "label": "Motiv", "options": { "system": "Systém", "light": "Světlý", "dark": "Tmavý" }, "followSystem": "Podle systému", "light": "Světlý motiv", "dark": "Tmavý motiv" }
@@ -14,12 +15,13 @@
     "history": "Historie",
     "primary": "Hlavní navigace",
     "accountMenu": "Nabídka účtu",
-    "signOut": "Odhlásit se"
+    "signOut": "Odhlásit se",
+    "footer": "Navigace v zápatí"
   },
   "auth": {
     "tagline": "Intervalové tréninky, které za vás drží rytmus.",
-    "login": { "title": "Vítejte zpátky", "description": "Přihlaste se a pusťte se do tréninku.", "submit": "Přihlásit se" },
-    "register": { "title": "Vytvořte si účet", "description": "Ukládejte si tréninky a historii cvičení.", "submit": "Vytvořit účet" },
+    "login": { "title": "Vítejte zpátky", "description": "Přihlaste se a pusťte se do tréninku.", "submit": "Přihlásit se", "metaDescription": "Přihlaste se do Gradusu a pusťte své uložené intervalové tréninky." },
+    "register": { "title": "Vytvořte si účet", "description": "Ukládejte si tréninky a historii cvičení.", "submit": "Vytvořit účet", "metaDescription": "Vytvořte si zdarma účet v Gradusu a ukládejte si intervalové tréninky i historii." },
     "google": "Pokračovat přes Google",
     "hasAccount": "Už máte účet?",
     "noAccount": "Jste tu poprvé?",
@@ -139,6 +141,20 @@
     "items": "Bezplatný plán: maximální počet cviků v tréninku je {count}.",
     "tags": "Bezplatný plán: maximální počet štítků je {count}."
   },
+  "refund": {
+    "title": "Podmínky vrácení peněz",
+    "metaDescription": "Podmínky vrácení peněz za Gradus Pro a AI trenéra: plnou refundaci můžete požádat do 14 dnů od nákupu.",
+    "guarantee": "Záruka vrácení peněz do 14 dnů",
+    "intro": "Pokud vám Gradus Pro nebo AI trenér nevyhovuje, můžete do 14 kalendářních dnů od nákupu požádat o vrácení celé částky. Lhůta běží pro každý nákup zvlášť.",
+    "how": "Jak požádat o vrácení peněz",
+    "instructions": "Otevřete odkaz na podporu v potvrzení o platbě od společnosti Paddle nebo použijte tlačítko níže. Zadejte e-mail, který jste použili při nákupu, vyberte platbu a zvolte „Request refund“. Paddle vám peníze vrátí stejným způsobem, jakým jste zaplatili.",
+    "request": "Požádat o vrácení peněz",
+    "access": "Co se stane s mými tréninky?",
+    "changes": "Uložené tréninky, plány i historie vám zůstanou. Jakmile Paddle schválí vrácení celé částky, začnou pro daný produkt znovu platit limity bezplatné verze. Kdykoli si ho můžete koupit znovu.",
+    "partial": "Během vyřizování žádosti, při jejím zamítnutí i při vrácení části platby vám placené funkce zůstanou.",
+    "rights": "Tato záruka neomezuje vaše zákonná práva spotřebitele.",
+    "paddle": "Podmínky vrácení peněz společnosti Paddle"
+  },
   "upgrade": {
     "title": "Přejít na Pro",
     "proTitle": "Váš plán Pro",
@@ -227,6 +243,11 @@
     "freeMaxItems": "Bezplatný plán: maximální počet cviků v tréninku je 3.",
     "generic": "Něco se pokazilo. Zkuste to znovu.",
     "retry": "Zkuste to znovu.",
+    "notFoundTitle": "Stránka nenalezena",
+    "notFound": "Stránka, kterou hledáte, neexistuje.",
+    "errorTitle": "Něco se pokazilo",
+    "error": "Zkuste to prosím za chvíli.",
+    "backHome": "Zpět na začátek",
     "saveWorkout": "Trénink se nepodařilo uložit",
     "deleteWorkout": "Trénink se nepodařilo smazat",
     "saveExercise": "Cvik se nepodařilo uložit",
@@ -250,6 +271,55 @@
       "checkout_unavailable": "Pokladna teď není dostupná. Zkuste to prosím znovu.",
       "already_coach": "AI trenéra už máte.",
       "already_pro": "Už máte Pro."
+    }
+  },
+  "landing": {
+    "title": "Intervalový timer s hlasovými pokyny",
+    "description": "Sestavte si intervalové tréninky z cviků na čas i na počet opakování. Timer ohlásí každou změnu. Zdarma, anglicky i česky, funguje offline jako aplikace.",
+    "hero": {
+      "kicker": "Intervalový timer na telefon i počítač",
+      "title": "Intervalový timer, který za vás drží rytmus",
+      "subtitle": "Sestavte trénink z cviků a pauz, stiskněte start a nechte timer ohlásit každou změnu. Pro HIIT, tabatu a kruhový trénink, doma i v posilovně.",
+      "exampleName": "Celotělový kruh",
+      "freeNote": "Začněte zdarma. Stačí prohlížeč."
+    },
+    "steps": {
+      "title": "Jak to funguje",
+      "items": {
+        "build": { "title": "Sestavte si trénink", "text": "Vyberte cviky z katalogu nebo napište vlastní. Nastavte čas nebo počet opakování a pauzu po každém z nich." },
+        "run": { "title": "Stiskněte start", "text": "Krátký odpočet a pak timer odpočítává každý cvik i pauzu. Trénink můžete kdykoli pozastavit, přeskočit krok nebo ho zastavit." },
+        "history": { "title": "Podívejte se do historie", "text": "Každý dokončený i předčasně ukončený trénink se uloží s názvem, datem a délkou." }
+      }
+    },
+    "features": {
+      "title": "Co Gradus umí",
+      "items": {
+        "timer": { "title": "Cviky na čas i na opakování", "text": "Nastavte cvik na sekundy nebo na počet opakování, každý s vlastní pauzou. Vhodné na HIIT, tabatu i kruhový trénink." },
+        "rounds": { "title": "Kola s delší pauzou", "text": "Celou sadu zopakujte, kolikrát chcete, s delší pauzou mezi koly." },
+        "voice": { "title": "Hlas a pípání", "text": "Hlas ohlásí začátek každého cviku, tón každou pauzu a pípání odpočítává poslední sekundy, takže nemusíte sledovat hodiny." },
+        "offline": { "title": "Nainstaluje se jako aplikace", "text": "Přidejte si ho na domovskou obrazovku z prohlížeče. Funguje offline a obrazovka během tréninku zůstane zapnutá." },
+        "library": { "title": "Asi 100 cviků", "text": "Cviky s vlastní vahou ve 7 kategoriích, od rozcvičky po střed těla, plus vaše uložené." },
+        "coach": { "title": "AI trenér", "text": "Odpovězte na pár otázek o cíli, úrovni a vybavení a dostanete trénink nebo týdenní program." },
+        "languages": { "title": "Angličtina a čeština", "text": "Rozhraní i mluvené pokyny jsou v obou jazycích." }
+      }
+    },
+    "pricing": {
+      "title": "Jednoduché ceny",
+      "free": "Zdarma",
+      "pro": "Pro",
+      "freeNote": "Na tak dlouho, jak chcete.",
+      "note": "Placené verze jsou jednorázové platby. Žádné předplatné."
+    },
+    "faq": {
+      "title": "Časté otázky",
+      "items": {
+        "free": { "question": "Je Gradus zdarma?", "answer": "Ano. Bezplatný plán vám umožní uložit 3 tréninky po 3 cvicích a 3 kolech. Verze Pro tyto limity ruší jednorázovou platbou." },
+        "appstore": { "question": "Potřebuji App Store nebo Google Play?", "answer": "Ne. Otevřete Gradus v prohlížeči a přidejte si ho na domovskou obrazovku. Pak se spouští a běží jako aplikace." },
+        "offline": { "question": "Funguje to offline?", "answer": "Po instalaci z prohlížeče ano. Gradus pak běží bez připojení." },
+        "difference": { "question": "Jaký je rozdíl mezi Pro a AI trenérem?", "answer": "Pro ruší limity tréninků, které si sestavujete sami. AI trenér vám napíše sestavy a týdenní plány. Prodávají se samostatně, každý za jednorázovou platbu." },
+        "account": { "question": "Potřebuji účet?", "answer": "Ano. Tréninky a historie jsou vázané na účet, takže se můžete přihlásit na jiném zařízení a pokračovat." },
+        "subscription": { "question": "Je to předplatné?", "answer": "Ne. Pro ani AI trenér nejsou předplatné. Platíte jednou a na nákup se vztahuje záruka vrácení peněz do 14 dnů." }
+      }
     }
   },
   "exercises": {

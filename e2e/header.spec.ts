@@ -151,6 +151,9 @@ test.describe('phones', () => {
     await accountMenu(page).getByRole('menuitemcheckbox', { name: 'Čeština', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
     await expect(page.getByRole('heading', { level: 1, name: 'Vaše tréninky' })).toBeVisible()
+    // The Czech pages live under their own prefix, and the navigation follows.
+    await expect(page).toHaveURL(/\/cs$/)
+    await expect(page.getByRole('link', { name: 'Tréninky', exact: true })).toHaveAttribute('aria-current', 'page')
 
     await openAccountMenu(page, 'Nabídka účtu')
     await expect(accountMenu(page).getByRole('menuitemcheckbox', { name: 'Tmavý', exact: true })).toHaveAttribute('aria-checked', 'true')
@@ -165,7 +168,7 @@ test.describe('tablet and desktop', () => {
     await visit(page, '/')
     const header = page.locator('header')
     const controls = [
-      ...await header.getByRole('button', { name: /^Switch to/ }).all(),
+      ...await header.getByRole('link', { name: /^Switch to/ }).all(),
       ...await header.getByRole('button', { name: /theme$/ }).all(),
       header.getByRole('button', { name: 'Account menu' })
     ]

@@ -81,7 +81,7 @@ onMounted(() => {
       {{ $t(isCoach ? 'coachUpgrade.description' : 'upgrade.description') }}
     </p>
 
-    <UCard :ui="{ header: 'py-4', body: 'flex flex-col gap-6' }">
+    <UCard :ui="{ header: 'py-4', body: 'flex flex-col gap-6', footer: 'py-2 sm:py-2' }">
       <template #header>
         <slot name="header" />
       </template>
@@ -136,6 +136,33 @@ onMounted(() => {
         to="/coach"
         :label="$t('coachUpgrade.open')"
       />
+
+      <template #footer>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          <ULink
+            to="/refund-policy"
+            class="inline-flex min-h-11 items-center gap-2 text-muted hover:text-highlighted"
+          >
+            <UIcon
+              name="i-lucide-shield-check"
+              class="size-4 shrink-0"
+            />
+            {{ $t(owned ? 'refund.title' : 'refund.guarantee') }}
+          </ULink>
+          <ULink
+            v-if="owned"
+            to="https://paddle.net/"
+            target="_blank"
+            class="inline-flex min-h-11 items-center gap-2 text-primary hover:underline"
+          >
+            {{ $t('refund.request') }}
+            <UIcon
+              name="i-lucide-external-link"
+              class="size-4"
+            />
+          </ULink>
+        </div>
+      </template>
     </UCard>
 
     <AppBackLink />

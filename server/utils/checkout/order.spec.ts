@@ -18,9 +18,9 @@ const memoryStore = (accounts: Record<string, { email: string }>): { store: Orde
     store: {
       // Like the table: an event is on record by its id, a transaction by its own.
       record: async (entry) => {
-        if (recorded.some(({ eventId, transactionId }) => eventId === entry.eventId || transactionId === entry.transactionId)) return false
+        if (recorded.some(({ eventId, transactionId }) => eventId === entry.eventId || transactionId === entry.transactionId)) return 'replay'
         recorded.push(entry)
-        return true
+        return 'completed'
       },
       accountId: async userId => (Object.hasOwn(accounts, userId) ? userId : null),
       accountIdWithEmail: async email => Object.entries(accounts).find(([, account]) => account.email === email)?.[0] ?? null,
@@ -53,7 +53,7 @@ describe('completeOrder', () => {
 
   it('falls back to the account with the e-mail when the id is unknown', async () => {
     const { store, pro, recorded } = memoryStore({ user_2: { email: address } })
-    // `toCompletedOrder` hands the address over in lower case.
+    // `toCheckoutEvent` hands the address over in lower case.
     expect(await completeOrder(order({ userId: 'deleted_account', email: address }), store)).toBe('granted')
     expect(pro).toEqual(['user_2'])
     expect(recorded[0]?.accountId).toBe('user_2')
