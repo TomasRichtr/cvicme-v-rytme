@@ -141,19 +141,44 @@
   },
   "upgrade": {
     "title": "Přejít na Pro",
-    "description": "Bezplatný plán na začátek stačí. Pro jeho limity ruší jednou pro vždy.",
+    "proTitle": "Váš plán Pro",
+    "description": "Používáte bezplatný plán. Jednorázovým nákupem Pro zrušíte limity tréninků.",
     "benefits": { "workouts": "Neomezeně uložených tréninků", "exercises": "Neomezeně cviků v tréninku", "rounds": "Neomezeně kol" },
     "price": "$2.99",
     "priceNote": "Jednorázová platba, Pro zůstane váš navždy.",
-    "comingSoon": "Již brzy"
+    "comingSoon": "Již brzy",
+    "buy": "Koupit Pro — {price}",
+    "checkoutFailed": "Pokladnu se nepodařilo otevřít",
+    "processing": "Platba se zpracovává — obnovte stránku za chvíli.",
+    "checkAgain": "Zkontrolovat znovu",
+    "thanks": "Díky, máte Pro.",
+    "alreadyPro": "Na tomto účtu máte aktivní Pro."
+  },
+  "coachUpgrade": {
+    "name": "AI trenér",
+    "title": "Odemknout AI trenéra",
+    "ownedTitle": "Váš AI trenér",
+    "description": "Změnily se vám cíle nebo rozvrh? S AI trenérem si kdykoli vytvoříte nový plán bez týdenního limitu.",
+    "price": "$4.99",
+    "priceNote": "Jednorázová platba bez předplatného.",
+    "benefits": {
+      "unlimited": "Vytvořte si libovolný počet plánů",
+      "personal": "Zvolte si cíl, úroveň a vybavení",
+      "program": "Sestavte si jeden trénink nebo týdenní program"
+    },
+    "limits": "AI trenér a Pro se kupují zvlášť. Limity pro velikost a počet uložených tréninků se nemění.",
+    "buy": "Koupit AI trenéra — {price}",
+    "thanks": "Díky! AI trenér je teď aktivní.",
+    "active": "Na tomto účtu máte aktivního AI trenéra.",
+    "open": "Otevřít trenéra"
   },
   "coach": {
     "title": "Trenér",
     "intro": "Odpovězte na pár otázek a dostanete trénink nebo malý program sestavený z cviků v aplikaci. Co se vám líbí, si uložte.",
     "notConfiguredTitle": "Trenér zatím není nastavený",
     "notConfiguredDescription": "Tato aplikace nemá pro Trenéra připojený žádný model. Trénink si ale můžete sestavit sami.",
-    "remaining": "Bezplatný plán: na tento týden vám zbývá {count} plán od Trenéra. | Bezplatný plán: na tento týden vám zbývají {count} plány od Trenéra. | Bezplatný plán: na tento týden vám zbývají {count} plány od Trenéra. | Bezplatný plán: na tento týden vám zbývá {count} plánů od Trenéra.",
-    "remainingNone": "Bezplatný plán: všechny plány od Trenéra na tento týden jsou vyčerpané.",
+    "remaining": "Na tento týden vám zbývá {count} plán od Trenéra. | Na tento týden vám zbývají {count} plány od Trenéra. | Na tento týden vám zbývají {count} plány od Trenéra. | Na tento týden vám zbývá {count} plánů od Trenéra.",
+    "remainingNone": "Všechny bezplatné plány od Trenéra na tento týden jsou vyčerpané.",
     "create": "Vytvořit můj plán",
     "creatingTitle": "Tvoříme vám plán…",
     "creatingDescription": "Trenér na něj obvykle potřebuje 10 až 25 sekund.",
@@ -220,8 +245,11 @@
       "custom_exercise_limit": "Můžete uložit maximálně 50 vlastních cviků.",
       "tags_limit": "Bezplatný plán: maximální počet štítků je 10.",
       "tags_limit_pro": "Můžete použít maximálně 50 štítků.",
-      "coach_limit": "Bezplatný plán: maximálně 3 plány od Trenéra týdně.",
-      "coach_unavailable": "Trenér teď není dostupný. Zkuste to prosím znovu."
+      "coach_limit": "Tento týden už jste využili všechny 3 bezplatné plány od Trenéra.",
+      "coach_unavailable": "Trenér teď není dostupný. Zkuste to prosím znovu.",
+      "checkout_unavailable": "Pokladna teď není dostupná. Zkuste to prosím znovu.",
+      "already_coach": "AI trenéra už máte.",
+      "already_pro": "Už máte Pro."
     }
   },
   "exercises": {

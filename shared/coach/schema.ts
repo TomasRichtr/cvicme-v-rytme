@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Free accounts get this many Coach plans in seven days; Pro has no limit.
+// Accounts without AI Coach get this many plans in seven days.
 export const FREE_COACH_PROMPTS_PER_WEEK = 3
 // The note is one or two sentences; anything longer from the model is cut.
 export const COACH_NOTE_MAX_LENGTH = 500

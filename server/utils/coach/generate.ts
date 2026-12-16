@@ -6,6 +6,7 @@ import { buildCoachPrompt, type CoachPromptInput } from '#shared/coach/prompt'
 import { coachModelOutputJsonSchema, offeredExercises, parseCoachOutput } from '#shared/coach/plan'
 import type { CoachPlan, PlanConstraints } from '#shared/coach/plan'
 import type { CoachLocale } from '#shared/coach/schema'
+import { isCoachMockRequested } from './availability'
 import { loadCoachNotes } from './knowledge'
 
 type CoachGeneration = Omit<CoachPromptInput, 'notes'>
@@ -13,24 +14,12 @@ type CoachGeneration = Omit<CoachPromptInput, 'notes'>
 // One attempt rarely runs past 25 seconds; the second one is the retry of an answer that broke a rule.
 const ATTEMPT_TIMEOUT_MS = 40_000
 const MAX_REPORTED_PROBLEMS = 12
-// The request header that swaps the model for a deterministic fake. Only the dev server reads it: a build compiles the branch away.
-const MOCK_HEADER = 'x-coach-mock'
 const REASONING_LEVELS = ['none', 'minimal', 'low', 'medium', 'high'] as const
 
 // One error code for every way the Coach cannot deliver: 503 when no model is configured, 502 when it gave no valid answer.
 export const coachUnavailable = (statusCode: 502 | 503): never => {
   throw createError({ statusCode, statusMessage: statusCode === 503 ? 'Coach not configured' : 'Coach unavailable', data: { code: 'coach_unavailable' } })
 }
-
-const isMockRequested = (event: H3Event): boolean => import.meta.dev && getRequestHeader(event, MOCK_HEADER) === '1'
-
-const isConfigured = (event: H3Event): boolean => {
-  const { apiKey, model } = useRuntimeConfig(event).coach
-  return Boolean(apiKey && model)
-}
-
-// The Coach can run when a model is configured, or on the dev server when the fake is asked for.
-export const isCoachAvailable = (event: H3Event): boolean => isConfigured(event) || isMockRequested(event)
 
 // The interface language the visitor chose: the switcher's cookie, else the preference of their browser.
 export const coachLocale = (event: H3Event): CoachLocale => {
@@ -93,7 +82,7 @@ const fromModel = async (event: H3Event, input: CoachGeneration): Promise<CoachP
 
 // A plan that breaks no rule, or `coach_unavailable`. Callers check `isCoachAvailable` first.
 export const generateCoachPlan = async (event: H3Event, input: CoachGeneration): Promise<CoachPlan> => {
-  if (!isMockRequested(event)) return fromModel(event, input)
+  if (!isCoachMockRequested(event)) return fromModel(event, input)
   const { fakeCoachOutput } = await import('./fake')
   const result = parseCoachOutput(fakeCoachOutput(input.form, input.isPro, input.maxRoutines, input.locale), constraintsOf(input))
   if (result.ok) return result.plan

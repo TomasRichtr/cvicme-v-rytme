@@ -141,19 +141,44 @@
   },
   "upgrade": {
     "title": "Upgrade to Pro",
-    "description": "The free plan is a great start. Pro lifts its limits for good.",
+    "proTitle": "Your Pro plan",
+    "description": "You’re on the free plan. Upgrade once to remove workout limits.",
     "benefits": { "workouts": "Unlimited saved workouts", "exercises": "Unlimited exercises per workout", "rounds": "Unlimited rounds" },
     "price": "$2.99",
     "priceNote": "Pay once, Pro is yours forever.",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "buy": "Buy Pro — {price}",
+    "checkoutFailed": "The checkout could not be opened",
+    "processing": "Payment is being processed — refresh in a moment.",
+    "checkAgain": "Check again",
+    "thanks": "Thanks, you're Pro.",
+    "alreadyPro": "Pro is active on your account."
+  },
+  "coachUpgrade": {
+    "name": "AI Coach",
+    "title": "Unlock AI Coach",
+    "ownedTitle": "Your AI Coach",
+    "description": "Create new training plans whenever your goals or schedule change. With AI Coach, there’s no weekly limit.",
+    "price": "$4.99",
+    "priceNote": "One-time payment. No subscription.",
+    "benefits": {
+      "unlimited": "Generate as many plans as you like",
+      "personal": "Choose your goal, experience level and equipment",
+      "program": "Build a single workout or a weekly program"
+    },
+    "limits": "AI Coach and Pro are sold separately. Your workout size and storage limits stay the same.",
+    "buy": "Buy AI Coach — {price}",
+    "thanks": "Thanks! AI Coach is now active.",
+    "active": "AI Coach is active on your account.",
+    "open": "Open Coach"
   },
   "coach": {
     "title": "Coach",
     "intro": "Answer a few questions and get a routine or a small program built from the app's exercises. Save what you like.",
     "notConfiguredTitle": "Coach is not set up yet",
     "notConfiguredDescription": "This app has no model connected for the Coach. You can still build a routine yourself.",
-    "remaining": "Free plan: {count} Coach plan left this week. | Free plan: {count} Coach plans left this week.",
-    "remainingNone": "Free plan: all {count} Coach plans for this week are used.",
+    "remaining": "{count} free Coach plan left this week. | {count} free Coach plans left this week.",
+    "remainingNone": "All {count} free Coach plans for this week are used.",
     "create": "Create my plan",
     "creatingTitle": "Creating your plan…",
     "creatingDescription": "The Coach usually needs 10 to 25 seconds.",
@@ -220,8 +245,11 @@
       "custom_exercise_limit": "You can save at most 50 own exercises.",
       "tags_limit": "Free plan: at most 10 tags.",
       "tags_limit_pro": "You can use at most 50 tags.",
-      "coach_limit": "Free plan: at most 3 Coach plans a week.",
-      "coach_unavailable": "The Coach is not available right now. Please try again."
+      "coach_limit": "You’ve used all 3 free Coach plans this week.",
+      "coach_unavailable": "The Coach is not available right now. Please try again.",
+      "checkout_unavailable": "The checkout is not available right now. Please try again.",
+      "already_coach": "You already have AI Coach.",
+      "already_pro": "You already have Pro."
     }
   },
   "exercises": {

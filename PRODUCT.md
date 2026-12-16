@@ -13,7 +13,7 @@ web
 - People who train in intervals (bodyweight circuits, HIIT, work/rest rounds) at home, outdoors or in a gym and want the timer to run itself so they never count or watch a clock. *(inferred from the exercise catalogue and README)*
 - Primary device is a phone with the app installed to the Home Screen as a PWA (Safari on iOS is the named install path); desktop browsers are a secondary, occasional context. *(inferred from the owner's brief)*
 - Czech and English speakers. The name and the exercise catalogue are Czech-first; the default locale is English. *(confirmed in code; which market is primary is open)*
-- Anyone who creates an account (e-mail with password, optional Google sign-in). New accounts start on the free plan; Pro lifts the limits. *(confirmed in README)*
+- Anyone who creates an account (e-mail with password, optional Google sign-in). New accounts start on the free plan; Pro lifts workout limits. *(confirmed in README)*
 
 ## Product Purpose
 
@@ -39,7 +39,7 @@ The player runs mid-exertion: hands are busy or sweaty, the screen sits on the f
 - After a run: a summary (rounds completed, time) and back to the list; sessions accumulate in History.
 - An interrupted run (page left or reloaded) can be resumed from the list.
 
-Working mode of the surfaces (from the owner's brief): every screen is an Operate surface. The visitor came to complete a task; scanability, consistency, native expectations and the real usage scene outrank expression, and brand lives in precise details. `/upgrade` describes Pro, but payments are not built.
+Working mode of the surfaces (from the owner's brief): every screen is an Operate surface. The visitor came to complete a task; scanability, consistency, native expectations and the real usage scene outrank expression, and brand lives in precise details. `/upgrade` offers Pro for $2.99 and `/upgrade/coach` offers AI Coach for $4.99. Both are one-time purchases.
 
 ## Capabilities and Constraints
 
@@ -49,7 +49,7 @@ Confirmed in code and README:
 - Player: a 10 s "Get ready" phase, countdown with beeps in the last 5 seconds, spoken cues, wake lock, Pause/Resume, Done for rep steps, Previous, Restart, Skip, and Stop with a confirmation.
 - History of finished and stopped sessions.
 - Limits enforced by the API and mirrored in the UI: free plan 3 workouts, 3 exercises and 3 rounds; Pro unlimited; at most 50 saved exercises per account.
-- Coach: a free account gets 3 generated plans in 7 days, Pro has no limit; the limits of the free plan (3 exercises, 3 rounds, the routine slots left) also bound what a plan may hold, and a plan holds at most 3 routines on a free account and one per training day (up to 7) on Pro.
+- Coach: accounts get 3 generated plans in 7 days unless they have unlimited AI Coach access. The limits of the free plan (3 exercises, 3 rounds, the routine slots left) also bound what a plan may hold, and a plan holds at most 3 routines on a free account and one per training day (up to 7) on Pro.
 - Accounts: e-mail with password; optional Google sign-in when configured.
 
 Constraints any design must respect:
@@ -60,15 +60,15 @@ Constraints any design must respect:
 - Nuxt UI 4 with Tailwind 4 semantic colours only; system font stack today, no webfont.
 - Security headers and CSP allow self-hosted assets only.
 - Free-tier limits, the audio and voice-cue code and the timeline logic are fixed.
-- Not built yet: payments, password reset, e-mail verification.
+- Not built yet: password reset, e-mail verification.
 
 ## Coach
 
-An optional assistant for people who would rather not build a routine themselves. On the workout list, the Coach button opens a short form — goal, level, days per week, session length, equipment, limitation categories (checkboxes only, no free text) and one routine or a program of up to three routines, or of one routine per training day on Pro — and returns routines built only from the app's catalogue and the account's saved exercises, shown as cards to save one by one or together. It needs a model connection; without one the page says so and points to the builder. Free accounts get three plans a week, Pro has no limit. Its suggestions are general exercise ideas, not medical advice. *(inferred from the owner's brief; see the README section "Coach")*
+An optional assistant for people who would rather not build a routine themselves. On the workout list, the Coach button opens a short form — goal, level, days per week, session length, equipment, limitation categories (checkboxes only, no free text) and one routine or a program of up to three routines, or of one routine per training day on Pro — and returns routines built only from the app's catalogue and the account's saved exercises, shown as cards to save one by one or together. It needs a model connection; without one the page says so and points to the builder. AI Coach removes the three-plan weekly cap. Pro controls the size and number of saved workouts. Its suggestions are general exercise ideas, not medical advice. *(inferred from the owner's brief; see the README section "Coach")*
 
 Open decisions (not decided by this document):
 
-- Which locale and market are primary, and the currency of the Pro price.
+- Which locale and market are primary.
 - Whether Android (Chrome) installs are a target alongside iOS.
 - Whether the brand colour may change (app icon and manifest are orange today).
 - Whether the spoken Czech cue uses informal address on purpose while the rest of the UI is polite.

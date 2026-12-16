@@ -12,10 +12,10 @@ const isInWeek = sql`${coachPrompt.createdAt} > now() - interval '7 days'`
 
 export const countWeeklyPrompts = (userId: string, queries: Counter = db): Promise<number> => queries.$count(coachPrompt, and(eq(coachPrompt.userId, userId), isInWeek))
 
-// Pro has no cap. A free account reserves one of its weekly prompts before the model runs, under the account lock so
+// An account without AI Coach reserves one of its weekly prompts before the model runs, under the account lock so
 // that parallel requests cannot overshoot, and gives it back when the generation fails: only plans the user receives count.
-export const reservePrompt = async (userId: string, isPro: boolean): Promise<string | null> => {
-  if (isPro) return null
+export const reservePrompt = async (userId: string, hasCoach: boolean): Promise<string | null> => {
+  if (hasCoach) return null
   return db.transaction(async (tx) => {
     await lockAccount(tx, userId)
     if (await countWeeklyPrompts(userId, tx) >= FREE_COACH_PROMPTS_PER_WEEK) throw createError({ statusCode: 403, statusMessage: 'Coach limit reached', data: { code: 'coach_limit' } })

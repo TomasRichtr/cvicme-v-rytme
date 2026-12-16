@@ -22,7 +22,7 @@ const FORM: CoachForm = { goal: 'build-muscle', level: 'beginner', daysPerWeek: 
 const create = (page: Page): Locator => page.getByRole('button', { name: 'Create my plan' })
 // Every option cell of the form: radio cards and checkbox cells.
 const cells = (page: Page): Locator => page.locator('form [data-slot="item"]')
-const usedUp = (page: Page): Locator => page.getByText(`Free plan: all ${FREE_COACH_PROMPTS_PER_WEEK} Coach plans for this week are used.`)
+const usedUp = (page: Page): Locator => page.getByText(`All ${FREE_COACH_PROMPTS_PER_WEEK} free Coach plans for this week are used.`)
 
 // Nothing tapped on the phone is smaller than 44 px, and every label sits centred in its cell.
 const expectCellsToMeasure = async (page: Page): Promise<void> => {
@@ -56,8 +56,8 @@ test('builds a routine with the Coach and saves it to the list', async ({ page, 
 
   await coach.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Coach' })).toBeVisible()
-  await expect(page.getByText(`Free plan: ${FREE_COACH_PROMPTS_PER_WEEK} Coach plans left this week.`)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Upgrade to Pro' })).toHaveAttribute('href', '/upgrade')
+  await expect(page.getByText(`${FREE_COACH_PROMPTS_PER_WEEK} free Coach plans left this week.`)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Unlock AI Coach' })).toHaveAttribute('href', '/upgrade/coach')
   await expect(page.getByRole('radio', { name: 'Build muscle', exact: true })).toBeChecked()
 
   // A radio card is tapped on its label: its dot is hidden.
@@ -133,7 +133,7 @@ test('says when the Coach is not set up, and when the free week is used up', asy
   await page.route('**/api/coach/plan', route => route.fulfill({ status: 502, json: { statusCode: 502, statusMessage: 'Coach unavailable', message: 'Coach unavailable', data: { code: 'coach_unavailable' } } }))
   status = coachStatus(true, 1)
   await visit(page, '/coach')
-  await expect(page.getByText('Free plan: 1 Coach plan left this week.')).toBeVisible()
+  await expect(page.getByText('1 free Coach plan left this week.')).toBeVisible()
   status = coachStatus(true, 0)
   await create(page).click()
   await expect(page.getByText('The Coach is not available right now. Please try again.', { exact: true })).toBeVisible()
@@ -176,7 +176,7 @@ test('gives a free account three plans a week and none without a routine slot', 
 
   // The page counts along.
   await visit(page, '/coach')
-  await expect(page.getByText('Free plan: 2 Coach plans left this week.')).toBeVisible()
+  await expect(page.getByText('2 free Coach plans left this week.')).toBeVisible()
   await expect(create(page)).toBeEnabled()
   await expectAccessible(page)
 
@@ -192,7 +192,7 @@ test('gives a free account three plans a week and none without a routine slot', 
 
   // The page still believes a plan is left: the server refuses, and the page catches up.
   await create(page).click()
-  await expect(page.getByText('Free plan: at most 3 Coach plans a week.', { exact: true })).toBeVisible()
+  await expect(page.getByText('You’ve used all 3 free Coach plans this week.', { exact: true })).toBeVisible()
   await expect(usedUp(page)).toBeVisible()
   await expect(create(page)).toBeDisabled()
   await expectAccessible(page)

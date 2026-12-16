@@ -4,7 +4,7 @@ import { COACH_EQUIPMENT, COACH_GOALS, COACH_LEVELS, COACH_LIMITATION_OPTIONS, C
 import type { CoachForm } from '#shared/coach/schema'
 
 defineProps<{
-  // The free plan's weekly prompts are used up: the button waits, the note above explains why.
+  // The free weekly Coach prompts are used up: the button waits, the note above explains why.
   isLimitReached: boolean
 }>()
 

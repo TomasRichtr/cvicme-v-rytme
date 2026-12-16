@@ -6,12 +6,14 @@ const withNonce = (nonce: string, chunks: string[]): string[] => chunks.map(chun
 
 const contentSecurityPolicy = (nonce: string): string => [
   'default-src \'self\'',
-  `script-src 'self' 'nonce-${nonce}'`,
-  'style-src \'self\' \'unsafe-inline\'',
+  // Paddle's checkout: its script and stylesheet, which the upgrade page loads, and the frame the checkout runs in.
+  `script-src 'self' 'nonce-${nonce}' https://cdn.paddle.com`,
+  'style-src \'self\' \'unsafe-inline\' https://cdn.paddle.com https://sandbox-cdn.paddle.com',
   'img-src \'self\' data: https:',
   'font-src \'self\' data:',
   'media-src \'self\' blob:',
   'connect-src \'self\'',
+  'frame-src https://*.paddle.com',
   'worker-src \'self\' blob:',
   'manifest-src \'self\'',
   'object-src \'none\'',

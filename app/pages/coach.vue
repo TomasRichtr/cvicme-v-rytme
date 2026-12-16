@@ -82,7 +82,8 @@ const generate = async (form: CoachForm): Promise<void> => {
 
         <AppUpgradeNote
           v-if="remaining !== null"
-          :note="remaining === 0 ? $t('coach.remainingNone', { count: FREE_COACH_PROMPTS_PER_WEEK }) : $t('coach.remaining', { count: remaining, total: FREE_COACH_PROMPTS_PER_WEEK }, remaining)"
+          product="coach"
+          :note="remaining === 0 ? $t('coach.remainingNone', { count: FREE_COACH_PROMPTS_PER_WEEK }) : $t('coach.remaining', { count: remaining }, remaining)"
         />
 
         <CoachForm

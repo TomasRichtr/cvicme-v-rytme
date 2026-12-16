@@ -1,3 +1,4 @@
+import type { CheckoutProduct } from '../../shared/checkout'
 import type { ExerciseMode } from '../../shared/exercises'
 import type { WorkoutItem } from '../../shared/workout/types'
 import { sql } from 'drizzle-orm'
@@ -10,6 +11,7 @@ export const user = pgTable('user', {
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
   plan: text('plan').notNull().default('free'),
+  hasCoach: boolean('has_coach').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date())
 })
@@ -127,6 +129,20 @@ export const coachPrompt = pgTable(
   },
   table => [index('coach_prompt_user_id_created_at_idx').on(table.userId, table.createdAt)]
 )
+
+// One row per completed Paddle transaction; the account stays null for a purchase that matched none, or once it is deleted.
+export const checkoutOrder = pgTable('checkout_order', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  eventId: text('event_id').notNull().unique(),
+  transactionId: text('transaction_id').notNull().unique(),
+  userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+  email: text('email'),
+  product: text('product').$type<CheckoutProduct>().notNull().default('pro'),
+  status: text('status').notNull(),
+  amount: integer('amount').notNull(),
+  currency: text('currency').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+})
 
 export const rateLimit = pgTable('rateLimit', {
   id: text('id').primaryKey(),

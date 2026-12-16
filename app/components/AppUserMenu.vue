@@ -7,9 +7,10 @@ const props = defineProps<{
 }>()
 
 const { t, locale, locales, setLocale } = useI18n()
+const route = useRoute()
 const colorMode = useColorMode()
 const isMounted = useMounted()
-const { data } = await useFetch('/api/me')
+const { data } = await useCurrentAccount()
 const user = computed(() => data.value?.user)
 
 const initials = computed(() => {
@@ -51,7 +52,18 @@ const preferenceGroups = computed<DropdownMenuItem[][]>(() => [
 ])
 
 const items = computed<DropdownMenuItem[][]>(() => [
-  ...(props.preferences ? [...preferenceGroups.value, [{ type: 'separator' as const, class: 'grow' }]] : []),
+  [{
+    label: t(data.value?.isPro ? 'upgrade.proTitle' : 'upgrade.title'),
+    icon: 'i-lucide-crown',
+    // Keep the payment return query while Paddle confirms the purchase.
+    to: route.path === '/upgrade' && !data.value?.isPro ? route.fullPath : '/upgrade'
+  }],
+  [{
+    label: t(data.value?.hasCoach ? 'coachUpgrade.ownedTitle' : 'coachUpgrade.title'),
+    icon: 'i-lucide-bot',
+    to: route.path === '/upgrade/coach' && !data.value?.hasCoach ? route.fullPath : '/upgrade/coach'
+  }],
+  ...(props.preferences ? preferenceGroups.value : []),
   [{ label: t('nav.signOut'), icon: 'i-lucide-log-out', onSelect: signOut }]
 ])
 </script>

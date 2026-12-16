@@ -43,10 +43,12 @@ export const requireUser = async (event: H3Event): Promise<AuthUser> => {
 
 const proAccountEmails = (): Set<string> => new Set((process.env.PRO_ACCOUNT_EMAILS ?? '').split(',').map(email => email.trim().toLowerCase()).filter(Boolean))
 
-// The session user carries no custom columns, so the plan is read from the database.
-export const isProUser = async (user: AuthUser | null): Promise<boolean> => {
-  if (!user) return false
-  if (proAccountEmails().has(user.email.trim().toLowerCase())) return true
-  const [row] = await db.select({ plan: schema.user.plan }).from(schema.user).where(eq(schema.user.id, user.id)).limit(1)
-  return row?.plan === 'pro'
+// Session cookies do not include purchases. Read both together so a completed order is visible immediately.
+export const accountAccess = async (user: AuthUser | null) => {
+  if (!user) return { isPro: false, hasCoach: false }
+  const [row] = await db.select({ plan: schema.user.plan, hasCoach: schema.user.hasCoach }).from(schema.user).where(eq(schema.user.id, user.id)).limit(1)
+  const complimentary = proAccountEmails().has(user.email.trim().toLowerCase())
+  return { isPro: complimentary || row?.plan === 'pro', hasCoach: complimentary || row?.hasCoach === true }
 }
+
+export const isProUser = async (user: AuthUser | null): Promise<boolean> => (await accountAccess(user)).isPro
