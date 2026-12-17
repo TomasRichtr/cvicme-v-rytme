@@ -1,10 +1,8 @@
 import { getExercise } from '#shared/exercises'
 import type { CoachForm, CoachLocale } from '#shared/coach/schema'
 import { maxCoachRoutines } from '#shared/coach/plan'
-import type { CoachModelOutput } from '#shared/coach/plan'
+import type { CoachModelOutput, ModelItem } from '#shared/coach/plan'
 import { getPlanLimits } from '#shared/workout/schema'
-
-type ModelItem = CoachModelOutput['routines'][number]['items'][number]
 
 // Plain bodyweight movements by goal, each in its catalogue mode, so a fake plan passes every check a real one does.
 const BY_GOAL: Readonly<Record<CoachForm['goal'], readonly string[]>> = {

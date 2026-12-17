@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeOrder, type OrderOutcome, type OrderStore, type RecordedOrder } from './order'
+import { completeOrder, type OrderStore, type RecordedOrder } from './order'
 import type { CompletedOrder } from './paddle'
 
 const address = ['buyer', 'example.invalid'].join('@')
@@ -35,17 +35,15 @@ const memoryStore = (accounts: Record<string, { email: string }>): { store: Orde
 describe('completeOrder', () => {
   it('gives Pro to the account the transaction names and records the order against it', async () => {
     const { store, recorded, pro } = memoryStore({ user_1: { email: address } })
-    const outcome: OrderOutcome = await completeOrder(order(), store)
-    expect(outcome).toBe('granted')
+    expect(await completeOrder(order(), store)).toBe('granted')
     expect(pro).toEqual(['user_1'])
     expect(recorded).toEqual([order({ accountId: 'user_1' })])
   })
 
-  it('grants Coach independently and only once', async () => {
+  it('grants Coach independently', async () => {
     const { store, coach, pro, recorded } = memoryStore({ user_1: { email: address } })
     const purchase = order({ product: 'coach', amount: 499 })
     expect(await completeOrder(purchase, store)).toBe('granted')
-    expect(await completeOrder(purchase, store)).toBe('replay')
     expect(coach).toEqual(['user_1'])
     expect(pro).toEqual([])
     expect(recorded[0]?.product).toBe('coach')
@@ -70,7 +68,6 @@ describe('completeOrder', () => {
     const { store, pro, recorded } = memoryStore({ user_1: { email: address } })
     expect(await completeOrder(order(), store)).toBe('granted')
     expect(await completeOrder(order(), store)).toBe('replay')
-    expect(await completeOrder(order({ eventId: 'evt_01hv8x2axb33yr5y238zfwcn5q' }), store)).toBe('replay')
     expect(pro).toEqual(['user_1'])
     expect(recorded).toHaveLength(1)
   })

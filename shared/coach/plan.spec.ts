@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { EXERCISES } from '../exercises'
 import { workoutPlanSchema } from '../workout/schema'
 import type { CustomExercise } from '../workout/types'
-import { coachModelOutputJsonSchema, coachModelOutputSchema, MAX_COACH_ROUTINES_FREE, MAX_COACH_ROUTINES_PRO, offeredExercises, parseCoachOutput, programTag } from './plan'
-import type { CoachModelOutput, CoachPlanResult, PlanConstraints } from './plan'
+import { programTag } from '../workout/tags'
+import { coachModelOutputJsonSchema, coachModelOutputSchema, MAX_COACH_ROUTINES_FREE, MAX_COACH_ROUTINES_PRO, offeredExercises, parseCoachOutput } from './plan'
+import type { CoachModelOutput, CoachPlanResult, ModelItem, PlanConstraints } from './plan'
 
 type ModelRoutine = CoachModelOutput['routines'][number]
-type ModelItem = ModelRoutine['items'][number]
 
 const customExercises: CustomExercise[] = [{ id: '1', name: 'Farmer carry', mode: 'time' }]
 const free: PlanConstraints = { scope: 'routine', isPro: false, maxRoutines: 1, catalogKeys: offeredExercises('none').map(({ key }) => key), customExercises }
@@ -172,12 +172,5 @@ describe('offeredExercises', () => {
     expect(keys).not.toContain('biceps-curl')
     expect(offeredExercises('basic')).toHaveLength(103)
     expect(offeredExercises('gym')).toHaveLength(103)
-  })
-})
-
-describe('programTag', () => {
-  it('is undefined without a routine or without a shared tag', () => {
-    expect(programTag([])).toBeUndefined()
-    expect(programTag([{ name: 'a', rounds: 1, roundBreakSeconds: 0, items: [], tags: [] }])).toBeUndefined()
   })
 })

@@ -129,7 +129,7 @@ const removeWorkout = async (): Promise<void> => {
         :actions="progressActions"
       />
 
-      <!-- One tag narrows the list; on phones the row scrolls instead of wrapping. -->
+      <!-- On phones the row scrolls instead of wrapping. -->
       <div
         v-if="filters.length > 1"
         class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"

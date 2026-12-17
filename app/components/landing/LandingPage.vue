@@ -3,6 +3,11 @@ const { t, locale, locales, baseUrl } = useI18n()
 const route = useRoute()
 
 const FOOTER_LINK = 'inline-flex min-h-11 items-center hover:text-highlighted'
+const links = computed(() => [
+  { to: 'login', label: t('auth.login.submit') },
+  { to: 'register', label: t('auth.register.submit') },
+  { to: 'refund-policy', label: t('refund.title') }
+])
 
 useSeoMeta({
   description: () => t('landing.description'),
@@ -51,28 +56,15 @@ useHead({
               {{ item.name }}
             </SwitchLocalePathLink>
           </li>
-          <li>
+          <li
+            v-for="{ to, label } in links"
+            :key="to"
+          >
             <NuxtLinkLocale
-              to="login"
+              :to="to"
               :class="FOOTER_LINK"
             >
-              {{ t('auth.login.submit') }}
-            </NuxtLinkLocale>
-          </li>
-          <li>
-            <NuxtLinkLocale
-              to="register"
-              :class="FOOTER_LINK"
-            >
-              {{ t('auth.register.submit') }}
-            </NuxtLinkLocale>
-          </li>
-          <li>
-            <NuxtLinkLocale
-              to="refund-policy"
-              :class="FOOTER_LINK"
-            >
-              {{ t('refund.title') }}
+              {{ label }}
             </NuxtLinkLocale>
           </li>
         </ul>

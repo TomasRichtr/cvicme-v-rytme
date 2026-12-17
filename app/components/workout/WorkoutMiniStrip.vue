@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { DEFAULT_EXERCISES } from '#shared/exercises'
+import { UNTIMED_WEIGHT } from '#shared/workout/timeline'
 import type { WorkoutItem } from '#shared/workout/types'
 
 type Segment = Readonly<{ isWork: boolean, weight: number }>
-
-// Reps have no length to be proportional to, so they take a fixed share of the strip, as in the player.
-const UNTIMED_WEIGHT = 20
 
 const props = withDefaults(defineProps<{ rounds?: number, items: readonly WorkoutItem[], roundBreakSeconds?: number }>(), { rounds: 1, roundBreakSeconds: 0 })
 

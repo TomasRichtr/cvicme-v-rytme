@@ -1,4 +1,3 @@
-import type { APIRequestContext, APIResponse } from '@playwright/test'
 import type { CoachPlan } from '../../shared/coach/plan'
 
 export const COACH_NAME = 'E2E coach routine'
@@ -22,7 +21,3 @@ export const coachPlan = (): CoachPlan => ({
   }],
   note: 'Start gently and add a round in the third week.'
 })
-
-export const coachApi = (api: APIRequestContext, method: 'get' | 'post', path: string, data?: unknown): Promise<APIResponse> => {
-  return api[method](path, { headers: COACH_MOCK, ...(data === undefined ? {} : { data }) })
-}

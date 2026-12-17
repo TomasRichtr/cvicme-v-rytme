@@ -7,7 +7,6 @@ import type { WorkoutItem, WorkoutPlan } from '#shared/workout/types'
 const props = withDefaults(defineProps<{ plan: WorkoutPlan, tagNames?: readonly string[] }>(), { tagNames: () => [] })
 
 const { t } = useI18n()
-const exerciseLabel = (item: WorkoutItem): string => exerciseName(item, key => t(`exercises.${key}.name`))
 
 const meta = computed(() => {
   const { rounds, roundBreakSeconds, items } = props.plan
@@ -63,7 +62,7 @@ const itemDetail = (item: WorkoutItem): string => {
       :key="index"
       class="flex items-baseline justify-between gap-4"
     >
-      <span class="min-w-0 wrap-anywhere text-default">{{ index + 1 }}. {{ exerciseLabel(item) }}</span>
+      <span class="min-w-0 wrap-anywhere text-default">{{ index + 1 }}. {{ exerciseName(item, t) }}</span>
       <span class="shrink-0 text-muted tabular-nums">{{ itemDetail(item) }}</span>
     </li>
   </ol>

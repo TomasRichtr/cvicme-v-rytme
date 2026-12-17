@@ -27,24 +27,11 @@ const THEMES = [
 
 // A setting is one row: its label takes the free space, every option is a checkable cell.
 const row = (label: string, cells: DropdownMenuItem[]): DropdownMenuItem[] => [{ type: 'label', label, class: 'w-auto min-w-0 flex-1 truncate font-normal text-muted' }, ...cells]
-const cell = 'w-auto flex-none items-center justify-center px-3'
+const cell = (label: string, checked: boolean, choose: () => void): DropdownMenuItem => ({ type: 'checkbox', label, checked, class: 'w-auto flex-none items-center justify-center px-3', onUpdateChecked: choose })
 
-const localeCells = computed<DropdownMenuItem[]>(() => locales.value.map(({ code, name }) => ({
-  type: 'checkbox' as const,
-  label: name ?? code,
-  checked: isMounted.value && locale.value === code,
-  class: cell,
-  onUpdateChecked: () => setLocale(code)
-})))
-
-const themeCells = computed<DropdownMenuItem[]>(() => THEMES.map(({ value, label }) => ({
-  type: 'checkbox' as const,
-  label: t(label),
-  checked: isMounted.value && colorMode.preference === value,
-  class: cell,
-  onUpdateChecked: () => {
-    colorMode.preference = value
-  }
+const localeCells = computed<DropdownMenuItem[]>(() => locales.value.map(({ code, name }) => cell(name ?? code, isMounted.value && locale.value === code, () => setLocale(code))))
+const themeCells = computed<DropdownMenuItem[]>(() => THEMES.map(({ value, label }) => cell(t(label), isMounted.value && colorMode.preference === value, () => {
+  colorMode.preference = value
 })))
 
 const preferenceGroups = computed<DropdownMenuItem[][]>(() => [

@@ -1,7 +1,7 @@
 import { EXERCISES, EXERCISE_MODES, getExercise } from '../exercises'
 import type { Exercise } from '../exercises'
 import { getPlanLimits, MAX_NAME_LENGTH, MAX_REPS, MAX_SECONDS, tagNamesSchema } from '../workout/schema'
-import { hasTag } from '../workout/tags'
+import { programTag } from '../workout/tags'
 import type { CustomExercise, WorkoutItem, WorkoutPlanInput } from '../workout/types'
 import { z } from 'zod'
 import { COACH_NOTE_MAX_LENGTH } from './schema'
@@ -82,13 +82,7 @@ export const coachModelOutputJsonSchema = (): Record<string, unknown> => {
 }
 
 type ModelRoutine = CoachModelOutput['routines'][number]
-type ModelItem = ModelRoutine['items'][number]
-
-// The program tag: the first tag of the first routine that every routine repeats, whatever its case.
-export const programTag = (routines: readonly WorkoutPlanInput[]): string | undefined => {
-  const [first] = routines
-  return first?.tags.find(tag => routines.every(({ tags }) => hasTag(tags, tag)))
-}
+export type ModelItem = ModelRoutine['items'][number]
 
 const isBetween = (value: number, min: number, max: number): boolean => value >= min && value <= max
 

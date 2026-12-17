@@ -41,7 +41,7 @@ export const setWorkoutTags = async (queries: Queries, userId: string, workoutId
   await queries.delete(workoutTag).where(eq(workoutTag.workoutId, workoutId))
   if (tags.length > 0) await queries.insert(workoutTag).values(tags.map(({ id }) => ({ workoutId, tagId: id })))
   await removeUnusedTags(queries, userId)
-  // Free accounts keep 10 tags, Pro 50. Counted once the routine's former tags are gone, so trading one for another is fine.
+  // Counted once the routine's former tags are gone, so trading one for another is fine.
   const used = await queries.$count(tag, eq(tag.userId, userId))
   if (used > (isPro ? MAX_TAGS : FREE_MAX_TAGS)) throw createError({ statusCode: 403, statusMessage: 'Tag limit reached', data: { code: isPro ? 'tags_limit_pro' : 'tags_limit' } })
   return tags

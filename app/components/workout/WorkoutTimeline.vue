@@ -1,10 +1,8 @@
 <script setup lang="ts">
+import { UNTIMED_WEIGHT } from '#shared/workout/timeline'
 import type { TimelineStep } from '#shared/workout/timeline'
 
 type Segment = Readonly<{ key: number, isWork: boolean, weight: number }>
-
-// Reps have no length to be proportional to, so they take a fixed share of the strip.
-const UNTIMED_WEIGHT = 20
 
 const props = defineProps<{ steps: TimelineStep[], stepIndex: number, remainingMs: number, sweepMs: number, roundLabel: string, upNext: string }>()
 

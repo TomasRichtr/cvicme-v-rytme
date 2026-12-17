@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { programTag } from '#shared/coach/plan'
+import { programTag } from '#shared/workout/tags'
 import type { CoachPlan } from '#shared/coach/plan'
 import type { CoachScope } from '#shared/coach/schema'
 

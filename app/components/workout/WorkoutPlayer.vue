@@ -3,7 +3,7 @@ import type { ButtonProps } from '@nuxt/ui'
 import { DEFAULT_EXERCISES } from '#shared/exercises'
 import { buildTimeline, COUNTDOWN_SECONDS, exerciseName } from '#shared/workout/timeline'
 import type { TimelineStep } from '#shared/workout/timeline'
-import type { Workout, WorkoutItem } from '#shared/workout/types'
+import type { Workout } from '#shared/workout/types'
 import type { VoiceCue } from '~/utils/workout-audio'
 
 type Phase = 'ready' | 'running' | 'paused' | 'finished'
@@ -64,8 +64,7 @@ const tone = computed<Tone>(() => {
   return 'rest'
 })
 
-const exerciseLabel = (item: WorkoutItem): string => exerciseName(item, key => t(`exercises.${key}.name`))
-const titleOf = (candidate?: TimelineStep): string => (candidate?.item ? exerciseLabel(candidate.item) : '')
+const titleOf = (candidate?: TimelineStep): string => (candidate?.item ? exerciseName(candidate.item, t) : '')
 
 const title = computed(() => {
   const kind = step.value?.kind

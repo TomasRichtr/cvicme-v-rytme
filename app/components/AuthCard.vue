@@ -38,9 +38,13 @@ const providers = computed<ButtonProps[]>(() => (isGoogleAuthEnabled ? [{ label:
 const switchTarget = computed(() => ({ path: localePath(isRegistering.value ? 'login' : 'register'), query: route.query }))
 
 const copy = computed(() => {
-  if (isRegistering.value) return { title: t('auth.register.title'), description: t('auth.register.description'), submit: t('auth.register.submit') }
-  return { title: t('auth.login.title'), description: t('auth.login.description'), submit: t('auth.login.submit') }
+  if (isRegistering.value) return { title: t('auth.register.title'), description: t('auth.register.description'), submit: t('auth.register.submit'), metaDescription: t('auth.register.metaDescription') }
+  return { title: t('auth.login.title'), description: t('auth.login.description'), submit: t('auth.login.submit'), metaDescription: t('auth.login.metaDescription') }
 })
+
+// The card is the whole of both pages, so it owns their title and search description.
+useHead({ title: () => copy.value.submit })
+useSeoMeta({ description: () => copy.value.metaDescription })
 
 const onSubmit = async ({ data }: FormSubmitEvent<AuthData>): Promise<void> => {
   isSubmitting.value = true

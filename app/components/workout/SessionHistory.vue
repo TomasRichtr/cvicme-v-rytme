@@ -29,11 +29,7 @@ const rows = computed<SessionRow[]>(() =>
 const groups = computed<DayGroup[]>(() => {
   if (!isMounted.value) return []
   const today = new Date()
-  const yesterday = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() - 1
-  )
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)
   const labelOf = (date: Date): string => {
     const day = startOfDay(date)
     if (day === startOfDay(today)) return t('history.today')
@@ -51,6 +47,12 @@ const groups = computed<DayGroup[]>(() => {
 })
 
 const isTable = computed(() => isMounted.value && isWide.value)
+const columns = computed(() => [
+  { label: t('history.workout'), align: 'start' },
+  { label: t('history.started'), align: 'start' },
+  { label: t('summary.rounds'), align: 'end' },
+  { label: t('history.duration'), align: 'end' }
+])
 </script>
 
 <template>
@@ -129,35 +131,18 @@ const isTable = computed(() => isMounted.value && isWide.value)
       class="w-full border border-default text-sm"
     >
       <caption class="sr-only">
-        {{
-          $t("nav.history")
-        }}
+        {{ $t('nav.history') }}
       </caption>
       <thead>
         <tr class="border-b border-default">
           <th
+            v-for="{ label, align } in columns"
+            :key="label"
             scope="col"
-            class="px-4 py-2 text-start font-semibold text-highlighted"
+            class="px-4 py-2 font-semibold text-highlighted"
+            :class="align === 'end' ? 'text-end' : 'text-start'"
           >
-            {{ $t("history.workout") }}
-          </th>
-          <th
-            scope="col"
-            class="px-4 py-2 text-start font-semibold text-highlighted"
-          >
-            {{ $t("history.started") }}
-          </th>
-          <th
-            scope="col"
-            class="px-4 py-2 text-end font-semibold text-highlighted"
-          >
-            {{ $t("summary.rounds") }}
-          </th>
-          <th
-            scope="col"
-            class="px-4 py-2 text-end font-semibold text-highlighted"
-          >
-            {{ $t("history.duration") }}
+            {{ label }}
           </th>
         </tr>
       </thead>
@@ -195,7 +180,7 @@ const isTable = computed(() => isMounted.value && isWide.value)
           <td class="px-4 py-2 text-end text-muted tabular-nums">
             {{
               session.durationSeconds === null
-                ? "—"
+                ? '—'
                 : formatDuration(session.durationSeconds, $t)
             }}
           </td>

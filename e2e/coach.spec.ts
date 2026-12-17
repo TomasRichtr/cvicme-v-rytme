@@ -1,12 +1,11 @@
 import { expect, request as requestFactory, type APIResponse, type Locator, type Page } from '@playwright/test'
 import type { CoachPlan } from '../shared/coach/plan'
-import { FREE_COACH_PROMPTS_PER_WEEK } from '../shared/coach/schema'
-import type { CoachForm } from '../shared/coach/schema'
+import { DEFAULT_COACH_FORM, FREE_COACH_PROMPTS_PER_WEEK, type CoachForm } from '../shared/coach/schema'
 import type { Workout, WorkoutPlanInput } from '../shared/workout/types'
 import { freshAccount, removeRoutine } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
 import { expectCentered } from './support/centered'
-import { coachApi, coachPlan, coachStatus, COACH_MOCK, COACH_NAME, COACH_TAG } from './support/coach'
+import { coachPlan, coachStatus, COACH_MOCK, COACH_NAME, COACH_TAG } from './support/coach'
 import { test, visit } from './support/fixtures'
 import { expectNoHorizontalOverflow, PHONE_WIDTHS } from './support/phone'
 import { withSpareRoutine } from './support/spareRoutine'
@@ -16,8 +15,6 @@ import { withSpareRoutine } from './support/spareRoutine'
 
 type Failure = { data?: { code?: string } }
 type Status = { enabled: boolean, remaining: number | null }
-
-const FORM: CoachForm = { goal: 'build-muscle', level: 'beginner', daysPerWeek: 3, sessionMinutes: 30, equipment: 'none', limitations: ['none'], scope: 'routine' }
 
 const create = (page: Page): Locator => page.getByRole('button', { name: 'Create my plan' })
 // Every option cell of the form: radio cards and checkbox cells.
@@ -90,7 +87,7 @@ test('builds a routine with the Coach and saves it to the list', async ({ page, 
   await expect(page.getByRole('heading', { level: 2, name: COACH_NAME })).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Your plan is ready.')
   await expect(page.getByText('Start gently and add a round in the third week.')).toBeVisible()
-  // The exercises are numbered, with their effort and rest in tabular figures.
+  // The exercises are numbered, with their effort and rest.
   await expect(page.getByText('1. Jumping jack', { exact: true })).toBeVisible()
   await expect(page.getByText('2. Squat', { exact: true })).toBeVisible()
   await expect(page.getByText('30 s · rest 15 s', { exact: true })).toBeVisible()
@@ -149,10 +146,10 @@ test('gives a free account three plans a week and none without a routine slot', 
   const account = await freshAccount(baseURL)
   await context.addCookies(account.cookies)
   await page.setExtraHTTPHeaders(COACH_MOCK)
-  const api = await requestFactory.newContext({ baseURL, storageState: account })
+  const api = await requestFactory.newContext({ baseURL, storageState: account, extraHTTPHeaders: COACH_MOCK })
 
-  const plan = (scope: CoachForm['scope']): Promise<APIResponse> => coachApi(api, 'post', '/api/coach/plan', { ...FORM, scope })
-  const status = async (): Promise<Status> => (await coachApi(api, 'get', '/api/coach/status')).json()
+  const plan = (scope: CoachForm['scope']): Promise<APIResponse> => api.post('/api/coach/plan', { data: { ...DEFAULT_COACH_FORM, scope } })
+  const status = async (): Promise<Status> => (await api.get('/api/coach/status')).json()
   const codeOf = async (response: APIResponse): Promise<string | undefined> => ((await response.json()) as Failure).data?.code
   const filler = (name: string): WorkoutPlanInput => ({ name, rounds: 1, roundBreakSeconds: 0, tags: [], items: [{ exercise: { type: 'catalog', key: 'plank' }, mode: 'time', durationSeconds: 30, restSeconds: 0 }] })
   const saved = async (): Promise<Workout[]> => (await api.get('/api/workouts')).json()

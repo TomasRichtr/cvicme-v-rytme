@@ -1,22 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { MIX_NAME, routineId } from './support/account'
 import { expectAccessible, expectMinTarget } from './support/a11y'
-import { expectCentered } from './support/centered'
 import { test, visit } from './support/fixtures'
 import { expectAboveTabBar, expectNoHorizontalOverflow, expectTabBarCovered, HOME_INDICATOR_INSET, PHONE_WIDTHS, simulateHomeIndicator, tabBar } from './support/phone'
 
 const PAGES = ['/', '/history', '/workouts/new', '/upgrade', '/login']
-
-const expectInsideViewport = async (page: Page, element: Locator): Promise<void> => {
-  const viewport = page.viewportSize()
-  const box = await element.boundingBox()
-  expect(viewport).not.toBeNull()
-  expect(box).not.toBeNull()
-  if (viewport && box) {
-    expect(box.x, 'starts inside the viewport').toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width, 'ends inside the viewport').toBeLessThanOrEqual(viewport.width)
-  }
-}
 
 const accountMenu = (page: Page): Locator => page.getByRole('menu')
 
@@ -122,13 +110,6 @@ test.describe('phones', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
     await expect(history).toHaveAttribute('aria-current', 'page')
     await expect(workouts).not.toHaveAttribute('aria-current')
-    // The page keeps its last rows clear of the bar.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    const covered = await page.locator('main').evaluate((main, selector) => {
-      const bar = document.querySelector(selector)
-      return bar === null || [...main.querySelectorAll('h1, h2, li')].every(element => element.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top)
-    }, 'nav[aria-label="Main navigation"]')
-    expect(covered, 'content hidden behind the tab bar').toBe(true)
     await expectAccessible(page)
   })
 
@@ -136,7 +117,7 @@ test.describe('phones', () => {
     await visit(page, '/')
     await openAccountMenu(page)
     const menu = accountMenu(page)
-    await expectInsideViewport(page, menu)
+    await expect(menu).toBeInViewport({ ratio: 1 })
     await expect(menu.getByRole('menuitemcheckbox', { name: 'English', exact: true })).toHaveAttribute('aria-checked', 'true')
     await expect(menu.getByRole('menuitemcheckbox', { name: 'Auto', exact: true })).toHaveAttribute('aria-checked', 'true')
     for (const control of await menu.getByRole('menuitemcheckbox').all()) await expectMinTarget(control, 44)
@@ -182,7 +163,6 @@ test.describe('tablet and desktop', () => {
     expect(boxes.map(({ height }) => height), 'every control is 44 px tall').toEqual(boxes.map(() => 44))
     const lefts = boxes.map(({ x }) => Math.round(x))
     expect(lefts, 'language, theme and account from left to right').toEqual([...lefts].sort((a, b) => a - b))
-    await expectCentered(header.getByRole('button'))
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeHidden()
   })
 

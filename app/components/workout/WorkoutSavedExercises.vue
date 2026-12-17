@@ -9,8 +9,6 @@ defineProps<{
 const emit = defineEmits<{
   delete: [id: string]
 }>()
-
-const { t } = useI18n()
 </script>
 
 <template>
@@ -37,7 +35,7 @@ const { t } = useI18n()
           <UBadge
             color="neutral"
             variant="subtle"
-            :label="exerciseModeLabel(exercise.mode, t)"
+            :label="exerciseModeLabel(exercise.mode, $t)"
           />
           <UTooltip :text="$t('builder.deleteSaved')">
             <UButton

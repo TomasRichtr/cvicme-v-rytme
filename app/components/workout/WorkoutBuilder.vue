@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormErrorEvent, FormSubmitEvent } from '@nuxt/ui'
+import { useConfirmDialog as useLeaveConfirm } from '@vueuse/core'
 import type { ShallowRef } from 'vue'
 import { FREE_MAX_TAGS, getPlanLimits, MAX_SECONDS, MAX_TAG_LENGTH, MAX_TAGS_PER_WORKOUT } from '#shared/workout/schema'
 import { hasTag } from '#shared/workout/tags'
@@ -36,6 +37,9 @@ const plan = computed(() => toWorkoutPlan(form))
 const estimatedSeconds = computed(() => estimateDurationSeconds(plan.value))
 const totalLabel = computed(() => formatDuration(estimatedSeconds.value, t))
 const saveLabel = computed(() => (isSaving.value ? t('builder.saving') : t('builder.save')))
+// The page title follows the header, so both pages that show the builder share it.
+const title = computed(() => t(props.workout ? 'workouts.edit' : 'workouts.new'))
+useHead({ title })
 const isRoundsLocked = computed(() => !isPro.value && (form.rounds ?? 0) >= limits.value.maxRounds)
 const isItemsLocked = computed(() => !isPro.value && form.items.length >= limits.value.maxItems)
 
@@ -63,25 +67,19 @@ const swapItems = (from: number, to: number): void => {
   if (item) form.items.splice(to, 0, item)
 }
 
+const itemActions = [
+  { icon: 'i-lucide-arrow-up', label: 'builder.moveUp', isDisabled: (index: number) => index === 0, run: (index: number) => swapItems(index, index - 1) },
+  { icon: 'i-lucide-arrow-down', label: 'builder.moveDown', isDisabled: (index: number) => index === form.items.length - 1, run: (index: number) => swapItems(index, index + 1) },
+  { icon: 'i-lucide-trash', label: 'builder.remove', isDisabled: () => form.items.length === 1, run: (index: number) => form.items.splice(index, 1) }
+]
+
 let savedPlan = JSON.stringify(plan.value)
 const isDirty = (): boolean => JSON.stringify(plan.value) !== savedPlan
 
-const isLeaveConfirmOpen = shallowRef(false)
-let settleLeave: ((leave: boolean) => void) | null = null
+// The guard waits for the dialog: confirming lets the navigation go on, cancelling keeps the page.
+const { isRevealed: isLeaveConfirmOpen, reveal: askToLeave, confirm: confirmLeaveDialog, cancel: cancelLeaveDialog } = useLeaveConfirm()
 
-const confirmLeave = async (): Promise<boolean> => {
-  if (!isDirty()) return true
-  isLeaveConfirmOpen.value = true
-  return new Promise((resolve) => {
-    settleLeave = resolve
-  })
-}
-
-const closeLeaveConfirm = (leave: boolean): void => {
-  isLeaveConfirmOpen.value = false
-  settleLeave?.(leave)
-  settleLeave = null
-}
+const confirmLeave = async (): Promise<boolean> => !isDirty() || !(await askToLeave()).isCanceled
 
 onBeforeRouteLeave(confirmLeave)
 
@@ -146,7 +144,7 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:max-w-6xl">
     <AppBackLink />
 
-    <AppPageHeader :title="workout ? $t('workouts.edit') : $t('workouts.new')" />
+    <AppPageHeader :title="title" />
 
     <!-- Inputs stay enabled during a submit: the form disables them otherwise, before the first invalid one can take the focus. -->
     <UForm
@@ -285,31 +283,15 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
               </h3>
               <div class="flex items-center gap-2">
                 <UButton
-                  icon="i-lucide-arrow-up"
+                  v-for="action in itemActions"
+                  :key="action.label"
+                  :icon="action.icon"
                   color="neutral"
                   variant="ghost"
                   size="md"
-                  :aria-label="$t('builder.moveUp')"
-                  :disabled="index === 0"
-                  @click="swapItems(index, index - 1)"
-                />
-                <UButton
-                  icon="i-lucide-arrow-down"
-                  color="neutral"
-                  variant="ghost"
-                  size="md"
-                  :aria-label="$t('builder.moveDown')"
-                  :disabled="index === form.items.length - 1"
-                  @click="swapItems(index, index + 1)"
-                />
-                <UButton
-                  icon="i-lucide-trash"
-                  color="neutral"
-                  variant="ghost"
-                  size="md"
-                  :aria-label="$t('builder.remove')"
-                  :disabled="form.items.length === 1"
-                  @click="form.items.splice(index, 1)"
+                  :aria-label="$t(action.label)"
+                  :disabled="action.isDisabled(index)"
+                  @click="action.run(index)"
                 />
               </div>
             </div>
@@ -412,8 +394,8 @@ const deleteCustomExercise = (id: string): Promise<void> => updateSaved(deleting
       :title="$t('builder.unsavedTitle')"
       :description="$t('builder.unsavedBody')"
       :confirm-label="$t('builder.unsavedConfirm')"
-      @confirm="closeLeaveConfirm(true)"
-      @update:open="!$event && closeLeaveConfirm(false)"
+      @confirm="confirmLeaveDialog()"
+      @update:open="!$event && cancelLeaveDialog()"
     />
   </div>
 </template>

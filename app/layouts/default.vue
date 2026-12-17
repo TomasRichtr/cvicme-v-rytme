@@ -26,12 +26,18 @@ const navItems = computed(() => [
           <span>Gradus</span>
         </NuxtLinkLocale>
         <!-- A signed-out visitor sees the landing page, which brings its own navigation. -->
-        <template v-if="isGuest">
-          <div class="flex flex-1 items-center justify-end gap-2 md:flex-1">
-            <div class="hidden items-center gap-2 md:flex">
-              <AppLocaleSwitcher />
-              <AppThemePicker />
-            </div>
+        <UNavigationMenu
+          v-if="!isGuest"
+          :items="navItems"
+          :ui="{ root: 'hidden md:flex', link: 'min-h-11' }"
+        />
+        <div class="flex flex-1 items-center justify-end gap-2 md:flex-1">
+          <div class="hidden items-center gap-2 md:flex">
+            <AppLocaleSwitcher />
+            <AppThemePicker />
+            <AppUserMenu v-if="!isGuest" />
+          </div>
+          <template v-if="isGuest">
             <UButton
               to="/login"
               color="neutral"
@@ -45,25 +51,13 @@ const navItems = computed(() => [
               class="hidden md:inline-flex"
               :label="t('auth.register.submit')"
             />
-          </div>
-        </template>
-        <template v-else>
-          <UNavigationMenu
-            :items="navItems"
-            :ui="{ root: 'hidden md:flex', link: 'min-h-11' }"
+          </template>
+          <AppUserMenu
+            v-else
+            class="md:hidden"
+            preferences
           />
-          <div class="flex flex-1 items-center justify-end md:flex-1">
-            <AppUserMenu
-              class="md:hidden"
-              preferences
-            />
-            <div class="hidden items-center gap-2 md:flex">
-              <AppLocaleSwitcher />
-              <AppThemePicker />
-              <AppUserMenu />
-            </div>
-          </div>
-        </template>
+        </div>
       </UContainer>
     </header>
     <!-- The tab bar is fixed, so its height stays reserved at the end of every page. -->

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createError, getRequestHeader, type H3Event } from 'h3'
 import { z } from 'zod'
 import { CHECKOUT_PRODUCTS, type CheckoutProduct } from '../../../shared/checkout'
+import { isCoachAvailable } from '../coach/availability'
 
 type PriceIds = Record<CheckoutProduct, string>
 
@@ -53,6 +54,10 @@ export const isCheckoutConfigured = (config: PaddleConfig, product: CheckoutProd
     && config.priceIds[product].startsWith('pri_') && config.priceIds.pro !== config.priceIds.coach)
 
 export const isMockRequested = (event: H3Event): boolean => import.meta.dev && getRequestHeader(event, MOCK_HEADER) === '1'
+
+// A product can be bought when Paddle is configured for it or the dev server's mock stands in; Coach also needs a model.
+export const canCheckout = (event: H3Event, config: PaddleConfig, product: CheckoutProduct): boolean =>
+  (product !== 'coach' || isCoachAvailable(event)) && (isMockRequested(event) || isCheckoutConfigured(config, product))
 
 // `ts=<unix time>;h1=<HMAC-SHA256 of "<ts>:<raw body>" as hex>`, over the body exactly as it arrived.
 // https://developer.paddle.com/webhooks/about/signature-verification
